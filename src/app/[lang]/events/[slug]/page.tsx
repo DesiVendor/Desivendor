@@ -57,6 +57,7 @@ export default async function EventPage({ params }: Props) {
   const jsonLd = eventJsonLd(event, locale);
   const canRegister = status === "upcoming" && event.registrationOpen !== false;
   const plan = event.floorPlan ? floorPlans[event.floorPlan] : null;
+  const foodPlan = event.foodPlan ? floorPlans[event.foodPlan] : null;
   const eventOptions = canRegister ? await getEventOptions(locale) : [];
 
   // Upcoming events that vendors can book with the planner, for the switcher at the top
@@ -174,6 +175,7 @@ export default async function EventPage({ params }: Props) {
           locale={locale}
           eventSlug={event.slug}
           plan={plan}
+          foodPlan={foodPlan}
           boothTypes={boothTypes}
           bookings={event.bookings ?? {}}
           eventTitle={pick(event.title, locale)}
