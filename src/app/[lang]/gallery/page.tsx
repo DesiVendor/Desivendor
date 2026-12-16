@@ -4,6 +4,7 @@ import { pick } from "@/i18n/config";
 import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
 import { allEvents } from "@/content/events";
 import { site } from "@/content/site";
+import { moments } from "@/content/moments";
 import { href, pageMetadata } from "@/lib/site-helpers";
 import { EmptyState, PageHeader, Section } from "@/components/ui/primitives";
 import { PhotoGallery } from "@/components/sections/photo-gallery";
@@ -26,7 +27,7 @@ export default async function GalleryPage({ params }: PageProps<"/[lang]/gallery
   return (
     <>
       <PageHeader title={t.gallery.title} intro={t.gallery.intro} />
-      {withPhotos.length === 0 ? (
+      {withPhotos.length === 0 && moments.length === 0 ? (
         <Section>
           <EmptyState
             action={
@@ -58,6 +59,19 @@ export default async function GalleryPage({ params }: PageProps<"/[lang]/gallery
             </div>
           </Section>
         ))
+      )}
+      {moments.length > 0 && (
+        <Section tone={withPhotos.length % 2 ? "mist" : "light"} aria-labelledby="g-moments">
+          <h2 id="g-moments" className="text-3xl text-night sm:text-4xl">
+            {t.home.momentsTitle}
+          </h2>
+          <div className="mt-8">
+            <PhotoGallery
+              labels={labels}
+              photos={moments.map((p) => ({ src: p.src, width: p.width, height: p.height, alt: pick(p.alt, locale) }))}
+            />
+          </div>
+        </Section>
       )}
     </>
   );

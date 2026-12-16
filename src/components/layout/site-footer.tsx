@@ -23,7 +23,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <footer className="night-sky on-dark bg-midnight text-white">
+    <footer className="night-sky on-dark border-t border-white/10 bg-midnight text-white">
       <Container className="grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
           <Logo tone="light" tagline={t.meta.tagline} />

@@ -40,6 +40,7 @@ const en = {
     backToEvents: "Back to all events",
     admission: "Admission",
     freeEntry: "Free entry",
+    whatsapp: "Chat on WhatsApp",
     poweredBy: "Run by CanWay Traders",
   },
   home: {
@@ -74,6 +75,11 @@ const en = {
     pastTitle: "From our past events",
     vendorLogosTitle: "Vendors who have joined our bazaars",
     vendorLogosCta: "Meet our vendors",
+    momentsTitle: "Moments from our bazaars",
+    momentsBody: "Real photos from our Eid, Chand Raat and Ramadan events.",
+    ctaTitle: "Be part of the next bazaar",
+    ctaBody: "Book a table for your business, or put your brand in front of our community as a sponsor.",
+    nextEventShort: "Next bazaar",
     testimonialsTitle: "What people say",
   },
   eventTypes: {

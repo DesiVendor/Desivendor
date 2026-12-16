@@ -23,11 +23,6 @@ const event: DesiEvent = {
       "Un immense merci à nos exposants, visiteurs et partenaires d’en avoir fait un succès.",
     ],
   },
-  cover: {
-    src: "https://images.unsplash.com/photo-1769634306787-7f2fff1cca7d",
-    alt: { en: "Visitors browsing colourful market stalls", fr: "Visiteurs devant des kiosques colorés" },
-    credit: "Harshit Katiyar on Unsplash",
-  },
 };
 
 export default event;

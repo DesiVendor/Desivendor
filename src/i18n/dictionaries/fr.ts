@@ -42,6 +42,7 @@ const fr: Dictionary = {
     backToEvents: "Retour aux événements",
     admission: "Admission",
     freeEntry: "Entrée gratuite",
+    whatsapp: "Écrire sur WhatsApp",
     poweredBy: "Géré par CanWay Traders",
   },
   home: {
@@ -76,6 +77,11 @@ const fr: Dictionary = {
     pastTitle: "Nos événements passés",
     vendorLogosTitle: "Ils ont exposé à nos bazars",
     vendorLogosCta: "Découvrir nos exposants",
+    momentsTitle: "Des moments de nos bazars",
+    momentsBody: "De vraies photos de nos événements de l’Aïd, de Chand Raat et du Ramadan.",
+    ctaTitle: "Participez au prochain bazar",
+    ctaBody: "Réservez une table pour votre entreprise, ou présentez votre marque à notre communauté comme commanditaire.",
+    nextEventShort: "Prochain bazar",
     testimonialsTitle: "Ce qu’on dit de nous",
   },
   eventTypes: {
