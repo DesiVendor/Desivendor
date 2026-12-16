@@ -5,6 +5,9 @@ import { href, pageMetadata } from "@/lib/site-helpers";
 import { ButtonLink, EmptyState, PageHeader, Section } from "@/components/ui/primitives";
 import { VendorList } from "@/components/sections/community-lists";
 import { CheckIcon } from "@/components/ui/icons";
+import { VideoEmbed } from "@/components/ui/video-embed";
+import { site } from "@/content/site";
+import { fill } from "@/lib/fill";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/vendors">): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -22,6 +25,22 @@ export default async function VendorsPage({ params }: PageProps<"/[lang]/vendors
 
       <Section>
         {vendors.length ? <VendorList vendors={vendors} locale={locale} /> : <EmptyState>{t.vendors.empty}</EmptyState>}
+      </Section>
+
+      <Section tone="mist" aria-labelledby="vendor-video">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <div>
+            <h2 id="vendor-video" className="text-4xl text-night">
+              {t.vendors.videoTitle}
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-ink/85">{t.vendors.videoBody}</p>
+          </div>
+          <VideoEmbed
+            youtubeId={site.highlightVideo.youtubeId}
+            title={site.highlightVideo.title}
+            playLabel={fill(t.common.playVideo, { title: site.highlightVideo.title })}
+          />
+        </div>
       </Section>
 
       <Section tone="night" aria-labelledby="join">

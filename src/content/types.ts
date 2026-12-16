@@ -63,6 +63,8 @@ export type DesiEvent = {
   /** Slugs from src/content/sponsors.ts */
   sponsors?: string[];
   photos?: Photo[];
+  /** A YouTube video from the event, shown on the event page. Use the id from the link. */
+  video?: { youtubeId: string; title: string };
   /** Show this event in the vendor registration dropdown. Defaults to true for upcoming events. */
   registrationOpen?: boolean;
   /** Show the 3D booth planner for this venue on the event page. */

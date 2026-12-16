@@ -13,6 +13,8 @@ import { ButtonLink, Container, Crescent, Section } from "@/components/ui/primit
 import { EventCard, EventGrid } from "@/components/events/event-card";
 import { TestimonialList } from "@/components/sections/testimonial-list";
 import { LogoMarquee } from "@/components/sections/logo-marquee";
+import { VideoEmbed } from "@/components/ui/video-embed";
+import { fill } from "@/lib/fill";
 import { ArrowUpRightIcon, PinIcon, TicketIcon } from "@/components/ui/icons";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -152,10 +154,27 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </div>
           </Container>
           <div className="mt-8">
-            <LogoMarquee vendors={vendors} label={t.home.vendorLogosTitle} />
+            <LogoMarquee vendors={vendors.filter((v) => v.logo)} label={t.home.vendorLogosTitle} />
           </div>
         </section>
       )}
+
+      {/* Highlight video, loads only on play */}
+      <Section aria-labelledby="home-video">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <div>
+            <h2 id="home-video" className="text-4xl text-night">
+              {t.home.videoTitle}
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-ink/85">{t.home.videoBody}</p>
+          </div>
+          <VideoEmbed
+            youtubeId={site.highlightVideo.youtubeId}
+            title={site.highlightVideo.title}
+            playLabel={fill(t.common.playVideo, { title: site.highlightVideo.title })}
+          />
+        </div>
+      </Section>
 
       {/* Community numbers on the night sky */}
       <section aria-labelledby="stats-title" className="night-sky on-dark text-white">

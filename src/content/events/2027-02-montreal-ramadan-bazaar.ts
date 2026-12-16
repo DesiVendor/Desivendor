@@ -45,6 +45,8 @@ const event: DesiEvent = {
   registrationOpen: true,
   floorPlan: "hampton-dorval",
   // Booked tables for 6 February, from the organizers' floor plan.
+  // Booked vendors who also have a logo on the site, shown under "Vendors at this event"
+  vendors: ["amaken", "handi", "kreative-kids", "santokh-jewels", "sj-boutique", "spectra-perfumes"],
   bookings: {
     "1": "SG TV",
     "2": "Kreative Kids",
