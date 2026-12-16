@@ -28,6 +28,8 @@ const event: DesiEvent = {
     city: "Dorval, QC H9P 2N4",
   },
   registrationOpen: true,
+  floorPlan: "hampton-dorval",
+  takenSpots: [],
 };
 
 export default event;

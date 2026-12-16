@@ -64,6 +64,9 @@ export async function submitVendorRegistration(_prev: FormState, formData: FormD
     instagram: d.instagram ? d.instagram.replace(/^@/, "") : null,
     event_slugs: d.events,
     message: d.message || null,
+    preferred_spot: d.boothSpot || null,
+    booth_width_ft: d.boothWidth ?? null,
+    booth_depth_ft: d.boothDepth ?? null,
     locale: d.locale,
   };
   if (!(await save("vendor_registrations", row))) return { status: "error", values };
