@@ -40,6 +40,7 @@ const fr: Dictionary = {
     followInstagram: "Suivez-nous sur Instagram",
     joinFacebook: "Rejoignez notre groupe Facebook",
     backToEvents: "Retour aux événements",
+    timeRange: "de {from} à {to}",
     admission: "Admission",
     freeEntry: "Entrée gratuite",
     whatsapp: "Écrire sur WhatsApp",
@@ -366,6 +367,7 @@ const fr: Dictionary = {
     formBooth: "Votre kiosque",
     formChange: "Modifier",
     formNoSpot: "aucun emplacement choisi",
+    range: "de {min} à {max}",
     planTitle: "Plan de la salle",
   },
   privacy: {

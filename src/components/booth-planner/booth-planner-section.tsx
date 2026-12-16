@@ -61,7 +61,7 @@ export function BoothPlannerSection({
           boothTypes.find((b) => b.id === booth.type)?.name[locale],
           `${booth.width} × ${booth.depth} ${unit}`,
           booth.spot ?? plannerLabels.formNoSpot,
-        ].join(" · "),
+        ].join(", "),
       }
     : null;
 
@@ -108,7 +108,7 @@ export function BoothPlannerSection({
             {headings.form}
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-ink/85">{headings.formIntro}</p>
-          <div className="mt-10 rounded-[var(--radius-card)] bg-white p-6 shadow-[0_12px_40px_-24px_rgb(22_34_74/0.35)] sm:p-10">
+          <div className="mt-10 rounded-[var(--radius-card)] bg-white p-6 shadow-card sm:p-10">
             <VendorRegistrationForm
               locale={locale}
               labels={formLabels}

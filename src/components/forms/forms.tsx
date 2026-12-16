@@ -105,7 +105,7 @@ export type PickedBooth = {
   width: number;
   depth: number;
   spot: string | null;
-  /** e.g. "Two tables · 12 × 6 ft · A2" */
+  /** e.g. "Two tables, 12 × 6 ft, A2" */
   summary: string;
 };
 

@@ -63,7 +63,7 @@ export function TextField({
     defaultValue,
     "aria-invalid": error ? true : undefined,
     "aria-describedby": describedBy(name, hint, error),
-    className: cx(control, error ? "border-rani" : "border-line"),
+    className: cx(control, error ? "border-rani" : "border-field"),
   };
   return (
     <FieldShell {...{ name, label, labels, required, hint, error, className }}>
@@ -93,7 +93,7 @@ export function SelectField({
         defaultValue={defaultValue ?? ""}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(name, hint, error)}
-        className={cx(control, "appearance-none bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat pr-10", error ? "border-rani" : "border-line")}
+        className={cx(control, "appearance-none bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat pr-10", error ? "border-rani" : "border-field")}
         style={{
           backgroundImage:
             "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316224a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
@@ -143,7 +143,7 @@ export function CheckboxGroup({
           {options.map((o) => (
             <label
               key={o.value}
-              className="flex cursor-pointer items-start gap-3 rounded-xl border border-line px-4 py-3 has-[:checked]:border-night has-[:checked]:bg-mist"
+              className="flex cursor-pointer items-start gap-3 rounded-xl border border-field px-4 py-3 has-[:checked]:border-night has-[:checked]:bg-mist"
             >
               <input
                 type="checkbox"

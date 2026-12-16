@@ -65,10 +65,7 @@ export default async function EventPage({ params }: Props) {
             <Link href={href(locale, "/events")} className="text-sm font-semibold text-marigold-soft underline underline-offset-4">
               {t.common.backToEvents}
             </Link>
-            <p className="mt-6 font-semibold text-marigold-soft">
-              {t.eventTypes[event.type]} · {status === "upcoming" ? t.common.upcoming : t.common.past}
-            </p>
-            <h1 className="mt-2 text-4xl leading-tight sm:text-5xl lg:text-6xl">{pick(event.title, locale)}</h1>
+            <h1 className="mt-6 text-4xl leading-tight sm:text-5xl lg:text-6xl">{pick(event.title, locale)}</h1>
 
             <dl className="mt-8 space-y-4 text-lg">
               <div className="flex items-start gap-3">
@@ -77,12 +74,12 @@ export default async function EventPage({ params }: Props) {
                   <span className="sr-only">{t.common.date}</span>
                 </dt>
                 <dd>
-                  {event.date ? formatEventDate(event.date, locale) : t.common.dateTba}
+                  <span className="block">{event.date ? formatEventDate(event.date, locale) : t.common.dateTba}</span>
                   {event.startTime && (
-                    <span className="text-white/80">
-                      {" "}
-                      · {formatTime(event.startTime, locale)}
-                      {event.endTime && ` – ${formatTime(event.endTime, locale)}`}
+                    <span className="block text-white/80">
+                      {event.endTime
+                        ? fill(t.common.timeRange, { from: formatTime(event.startTime, locale), to: formatTime(event.endTime, locale) })
+                        : formatTime(event.startTime, locale)}
                     </span>
                   )}
                 </dd>

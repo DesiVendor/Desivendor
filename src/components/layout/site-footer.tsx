@@ -24,7 +24,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
   return (
     <footer className="night-sky on-dark border-t border-white/10 bg-midnight text-white">
-      <Container className="grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <Container className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.3fr)]">
         <div>
           <Logo tone="light" tagline={t.meta.tagline} />
           <p className="mt-5 max-w-sm leading-relaxed text-white/75">{t.footer.about}</p>
@@ -66,7 +66,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       </Container>
       <Container className="flex flex-col gap-3 border-t border-white/15 py-6 text-sm text-white/60 sm:flex-row sm:justify-between">
         <p>
-          © {site.name}. {t.footer.rights}
+          © {site.name}, {t.contact.locationValue}
         </p>
         <Link href={href(locale, "/privacy")} className="underline-offset-4 hover:text-white hover:underline">
           {t.footer.privacy}

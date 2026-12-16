@@ -55,6 +55,7 @@ export type PlannerLabels = {
   zoneNames: Record<Spot["zone"], string>;
   spotOption: string;
   planTitle: string;
+  range: string;
 };
 
 type Props = {
@@ -211,7 +212,7 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
       <div className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {webgl ? (
-            <div role="radiogroup" aria-label={labels.viewLabel} className="inline-flex rounded-full bg-mist p-1">
+            <div role="radiogroup" aria-label={labels.viewLabel} className="inline-flex rounded-full border border-field bg-mist p-1">
               {(["3d", "plan"] as const).map((v) => (
                 <button
                   key={v}
@@ -220,7 +221,7 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
                   aria-checked={view === v}
                   onClick={() => setView(v)}
                   className={cx(
-                    "min-h-10 rounded-full px-4 text-sm font-semibold transition-colors",
+                    "min-h-11 rounded-full px-4 text-sm font-semibold transition-colors",
                     view === v ? "bg-night text-white" : "text-night hover:bg-white",
                   )}
                 >
@@ -235,14 +236,14 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
             <button
               type="button"
               onClick={() => sceneRef.current?.resetView()}
-              className="text-sm font-semibold text-night underline underline-offset-4"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-night underline underline-offset-4"
             >
               {labels.resetView}
             </button>
           )}
         </div>
 
-        <div className="relative mt-3 aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-[#eef0f6] sm:aspect-[16/11]">
+        <div className="relative mt-3 aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-stage sm:aspect-[16/11]">
           {view === "3d" ? (
             <>
               <div ref={mountRef} className="absolute inset-0" aria-hidden="true" />
@@ -274,8 +275,8 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
           {[
             { c: "bg-marigold", t: labels.legendSelected },
             { c: "bg-white ring-1 ring-night/30", t: labels.legendAvailable },
-            { c: "bg-[#c8ccd8]", t: labels.legendNoFit },
-            ...(takenIds.size ? [{ c: "bg-[#8c93a8]", t: labels.legendTaken }] : []),
+            { c: "bg-tile-nofit", t: labels.legendNoFit },
+            ...(takenIds.size ? [{ c: "bg-tile-taken", t: labels.legendTaken }] : []),
           ].map((l) => (
             <li key={l.t} className="inline-flex items-center gap-2">
               <span className={cx("h-3.5 w-3.5 rounded-sm", l.c)} aria-hidden="true" />
@@ -304,7 +305,7 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
                   key={b.id}
                   className={cx(
                     "flex cursor-pointer gap-3 rounded-xl border px-4 py-3 transition-colors",
-                    active ? "border-night bg-mist" : "border-line hover:border-night/40",
+                    active ? "border-night bg-mist" : "border-field hover:border-night",
                   )}
                 >
                   <input
@@ -322,7 +323,7 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <span className="font-semibold text-night">{pick(b.name, locale)}</span>
                       <span className="text-sm tabular-nums text-muted">
-                        {bw} × {bd} {locale === "fr" ? "pi" : "ft"} · {ftToM(bw)} × {ftToM(bd)} m
+                        {bw} × {bd} {locale === "fr" ? "pi" : "ft"} ({ftToM(bw)} × {ftToM(bd)} m)
                       </span>
                     </span>
                     <span className="mt-0.5 block text-sm text-muted">{pick(b.blurb, locale)}</span>
@@ -351,10 +352,10 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
                     step={1}
                     value={f.value}
                     onChange={(e) => f.set(clamp(Number(e.target.value), f.min, f.max))}
-                    className="mt-1 block w-full rounded-xl border border-line bg-white px-4 py-2.5 text-base tabular-nums focus:border-night focus:outline-none focus:ring-2 focus:ring-marigold"
+                    className="mt-1 block w-full rounded-xl border border-field bg-white px-4 py-2.5 text-base tabular-nums focus:border-night focus:outline-none focus:ring-2 focus:ring-marigold"
                   />
                   <span className="mt-1 block text-xs text-muted">
-                    {f.min}–{f.max}
+                    {fill(labels.range, { min: f.min, max: f.max })}
                   </span>
                 </div>
               ))}
@@ -380,7 +381,7 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
             value={selectedSpot?.id ?? ""}
             onChange={(e) => e.target.value && choose(e.target.value)}
             aria-describedby={shownMessage ? ids.msg : undefined}
-            className="mt-1 block w-full rounded-xl border border-line bg-white px-4 py-3 text-base focus:border-night focus:outline-none focus:ring-2 focus:ring-marigold"
+            className="mt-1 block w-full rounded-xl border border-field bg-white px-4 py-3 text-base focus:border-night focus:outline-none focus:ring-2 focus:ring-marigold"
           >
             <option value="">{labels.spotSelectPlaceholder}</option>
             {available.map((s) => (
@@ -397,10 +398,10 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
         </div>
 
         {/* Summary */}
-        <div className="rounded-[var(--radius-card)] bg-night p-6 text-white">
+        <div className="on-dark rounded-[var(--radius-card)] bg-night p-6 text-white">
           <p className="text-sm font-semibold text-marigold-soft">{labels.summaryTitle}</p>
           <p className="mt-1 font-display text-2xl">
-            {pick(type.name, locale)} · {width} × {depth} {locale === "fr" ? "pi" : "ft"}
+            {pick(type.name, locale)}, {width} × {depth} {locale === "fr" ? "pi" : "ft"}
           </p>
           <p className="mt-1 text-white/80">
             {selectedSpot ? `${selectedSpot.id}, ${where(selectedSpot)}` : labels.noSpotYet}
@@ -409,7 +410,7 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
             type="button"
             disabled={!selectedSpot}
             onClick={() => selectedSpot && onReserve({ type: typeId, width, depth, spot: selectedSpot.id })}
-            className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-marigold px-6 font-semibold text-midnight transition-colors hover:bg-[#f0b43a] disabled:cursor-not-allowed disabled:bg-white/20 disabled:text-white/70"
+            className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-marigold px-6 font-semibold text-midnight transition-colors hover:bg-marigold-hover active:bg-marigold-press disabled:cursor-not-allowed disabled:bg-white/20 disabled:text-white/70"
           >
             {selectedSpot ? labels.reserveCta : labels.pickFirst}
           </button>
@@ -417,7 +418,7 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
           <button
             type="button"
             onClick={onSkip}
-            className="mt-3 text-sm font-semibold text-marigold-soft underline underline-offset-4"
+            className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-marigold-soft underline underline-offset-4"
           >
             {labels.skipCta}
           </button>
