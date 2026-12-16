@@ -1,45 +1,51 @@
 import type { Localized } from "@/i18n/config";
 
-/** All distances are in feet. The hall's centre is (0, 0); x runs left→right, z runs back→front (entrance). */
+/**
+ * All distances are in feet. The building's centre is (0, 0);
+ * x runs left → right and z runs back → front, as on the printed plan.
+ */
 
-export type BoothTypeId = "half" | "single" | "double" | "corner" | "custom";
+export type BoothTypeId = "single" | "double" | "corner";
 
 export type BoothType = {
   id: BoothTypeId;
   name: Localized;
   blurb: Localized;
-  /** Footprint, along the aisle (width) and from aisle to back wall (depth). */
-  width: number;
-  depth: number;
-  /** Number of 6 ft tables shown in the 3D preview (a half table is 3 ft). */
+  /** How many tables the vendor picks on the plan. */
   tables: number;
-  /** Corner booths are open on two sides and only fit corner spots. */
-  cornerOnly?: boolean;
+  /** Price per event, in Canadian dollars. */
+  priceCad: number;
 };
 
-export type Spot = {
+/** One table on the plan. Every table can be booked on its own. */
+export type Table = {
   id: string;
-  zone: "back" | "corner" | "left" | "right" | "islandBack" | "islandFront";
-  /** Centre of the spot on the hall floor. */
+  /** Centre of the table on the floor. */
   x: number;
   z: number;
-  /** Space available: along the aisle, and front-to-back. */
+  /** Table length and depth. */
   width: number;
   depth: number;
-  /** Direction visitors approach from, in degrees: 0 = facing the entrance (+z), 90 = facing +x. */
-  facing: 0 | 45 | 90 | 135 | 180 | 225 | 270 | 315;
-  corner?: boolean;
+  /** Direction visitors approach from, in degrees: 0 = towards the front (+z), 90 = towards +x. */
+  facing: 0 | 90 | 180 | 270;
 };
 
-export type Zone = {
+/** Two tables set in an L, sold together as a corner booth. */
+export type CornerBooth = {
   id: string;
-  label: Localized;
+  tables: [string, string];
+};
+
+export type Door = {
   x: number;
   z: number;
   width: number;
-  depth: number;
-  kind: "food" | "kids" | "welcome" | "stage";
+  /** "x": the door sits in a wall running left to right; "z": in a wall running back to front. */
+  along: "x" | "z";
+  kind: "entrance" | "door";
 };
+
+export type Rect = { x: number; z: number; width: number; depth: number };
 
 export type FloorPlan = {
   id: string;
@@ -47,8 +53,16 @@ export type FloorPlan = {
   room: Localized;
   width: number;
   depth: number;
-  /** Entrance door on the front wall, centred at x. */
-  entrance: { x: number; width: number };
-  spots: Spot[];
-  zones: Zone[];
+  /** Wall segments [x1, z1, x2, z2], with gaps left for the doors. */
+  walls: [number, number, number, number][];
+  /** Walls between rooms are drawn lower so the camera can see over them. */
+  innerWalls: [number, number, number, number][];
+  doors: Door[];
+  stage?: Rect;
+  /** Fixed furniture that can't be booked (e.g. the welcome table). */
+  fixtures: Rect[];
+  tables: Table[];
+  corners: CornerBooth[];
+  /** Where the Desi Vendors logo is painted on the floor. */
+  logoSpot: { x: number; z: number; size: number };
 };

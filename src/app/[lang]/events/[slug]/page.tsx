@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { pick } from "@/i18n/config";
 import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
-import { allEvents, getEventBySlug, getEventStatus } from "@/content/events";
+import { allEvents, getEventBySlug, getEventStatus, getEvents } from "@/content/events";
 import { getSponsors, getVendors } from "@/content/community";
 import { formatEventDate, formatTime, href, mapsUrl, pageMetadata } from "@/lib/site-helpers";
 import { eventJsonLd, JsonLd } from "@/lib/json-ld";
@@ -14,6 +14,7 @@ import { SponsorWall, VendorList } from "@/components/sections/community-lists";
 import { PhotoGallery } from "@/components/sections/photo-gallery";
 import { CalendarIcon, PinIcon, TicketIcon } from "@/components/ui/icons";
 import { BoothPlannerSection } from "@/components/booth-planner/booth-planner-section";
+import { EventSwitcher } from "@/components/events/event-switcher";
 import { fill } from "@/lib/fill";
 import { boothTypes } from "@/content/floor-plans/booth-types";
 import { floorPlans } from "@/content/floor-plans";
@@ -57,8 +58,12 @@ export default async function EventPage({ params }: Props) {
   const plan = event.floorPlan ? floorPlans[event.floorPlan] : null;
   const eventOptions = canRegister ? await getEventOptions(locale) : [];
 
+  // Upcoming events that vendors can book with the planner, for the switcher at the top
+  const bookable = canRegister && plan ? (await getEvents()).upcoming.filter((e) => e.floorPlan && e.registrationOpen !== false) : [];
+
   return (
     <>
+      <EventSwitcher events={bookable} currentSlug={event.slug} locale={locale} label={t.planner.eventSwitch} />
       <header className="night-sky on-dark text-white">
         <Container className="grid items-end gap-10 py-14 sm:py-20 lg:grid-cols-[1.3fr_0.7fr]">
           <div>
@@ -169,15 +174,17 @@ export default async function EventPage({ params }: Props) {
           eventSlug={event.slug}
           plan={plan}
           boothTypes={boothTypes}
-          takenSpots={event.takenSpots ?? []}
+          bookings={event.bookings ?? {}}
+          eventTitle={pick(event.title, locale)}
           plannerLabels={t.planner}
-          zoneLabels={plan ? Object.fromEntries(plan.zones.map((z) => [z.id, pick(z.label, locale)])) : {}}
           formLabels={t.form}
           events={eventOptions}
           headings={{
             planner: t.planner.title,
             plannerIntro: t.planner.intro,
-            disclaimer: plan ? fill(t.planner.disclaimer, { room: pick(plan.room, locale), venue: plan.venue }) : "",
+            disclaimer: plan
+              ? fill(t.planner.disclaimer, { event: event.date ? formatEventDate(event.date, locale) : pick(event.title, locale), venue: plan.venue })
+              : "",
             form: t.register.title,
             formIntro: t.register.intro,
           }}

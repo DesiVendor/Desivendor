@@ -10,6 +10,7 @@ import {
   type FormState,
 } from "@/lib/forms/schemas";
 import { notifyTeam } from "@/lib/forms/notify";
+import { priceFor } from "@/content/floor-plans/booth-types";
 
 /** Read a FormData into a plain object, keeping multi-value fields (checkboxes) as arrays. */
 function readForm(formData: FormData, multi: string[] = []) {
@@ -64,9 +65,9 @@ export async function submitVendorRegistration(_prev: FormState, formData: FormD
     instagram: d.instagram ? d.instagram.replace(/^@/, "") : null,
     event_slugs: d.events,
     message: d.message || null,
-    preferred_spot: d.boothSpot || null,
-    booth_width_ft: d.boothWidth ?? null,
-    booth_depth_ft: d.boothDepth ?? null,
+    booth_tables: d.boothTables ? d.boothTables.split(",") : [],
+    // The price is worked out here from the booth type, never taken from the browser.
+    quoted_price_cad: d.boothTables ? priceFor(d.boothSize) : null,
     locale: d.locale,
   };
   if (!(await save("vendor_registrations", row))) return { status: "error", values };

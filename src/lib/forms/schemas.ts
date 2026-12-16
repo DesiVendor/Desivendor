@@ -26,14 +26,12 @@ export const vendorSchema = z.object({
   instagram: optionalText(60),
   events: z.array(z.string().max(120)).max(20).default([]),
   message: optionalText(2000),
-  // Filled in by the booth planner on event pages
-  boothSpot: z
+  // Filled in by the booth planner on event pages: table numbers, e.g. "22,23"
+  boothTables: z
     .string()
     .trim()
-    .refine((v) => v === "" || /^[A-Z][0-9]{1,2}$/.test(v), "required")
+    .refine((v) => v === "" || /^[A-Za-z0-9]{1,4}(,[A-Za-z0-9]{1,4}){0,1}$/.test(v), "required")
     .optional(),
-  boothWidth: z.coerce.number().min(3).max(30).optional().catch(undefined),
-  boothDepth: z.coerce.number().min(3).max(30).optional().catch(undefined),
   consent,
   locale,
 });

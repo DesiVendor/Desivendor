@@ -29,7 +29,8 @@ const event: DesiEvent = {
   },
   registrationOpen: true,
   floorPlan: "hampton-dorval",
-  takenSpots: [],
+  // Same hall and table layout as 6 February. Add booked tables here as they come in.
+  bookings: {},
 };
 
 export default event;

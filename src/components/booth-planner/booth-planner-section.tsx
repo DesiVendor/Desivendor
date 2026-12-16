@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { BoothType, FloorPlan } from "@/content/floor-plans/types";
+import { formatCad } from "@/content/floor-plans/booth-types";
+import { fill } from "@/lib/fill";
 import { VendorRegistrationForm, type EventOption, type PickedBooth } from "@/components/forms/forms";
 import type { FormLabels } from "@/components/forms/fields";
 import { BoothPlanner, type BoothChoice, type PlannerLabels } from "./booth-planner";
@@ -11,9 +13,9 @@ type Props = {
   eventSlug: string;
   plan: FloorPlan | null;
   boothTypes: BoothType[];
-  takenSpots: string[];
+  bookings: Record<string, string>;
+  eventTitle: string;
   plannerLabels: PlannerLabels & { formBooth: string; formChange: string; formNoSpot: string };
-  zoneLabels: Record<string, string>;
   formLabels: FormLabels;
   events: EventOption[];
   headings: { planner: string; plannerIntro: string; disclaimer: string; form: string; formIntro: string };
@@ -21,16 +23,16 @@ type Props = {
 
 /**
  * Booth planner and vendor registration form on an event page.
- * Choosing "Reserve this booth" fills the form and scrolls down to it.
+ * Choosing "Reserve these tables" fills the form and scrolls down to it.
  */
 export function BoothPlannerSection({
   locale,
   eventSlug,
   plan,
   boothTypes,
-  takenSpots,
+  bookings,
+  eventTitle,
   plannerLabels,
-  zoneLabels,
   formLabels,
   events,
   headings,
@@ -50,17 +52,19 @@ export function BoothPlannerSection({
     return () => window.clearTimeout(t);
   }, [scrollRequest]);
 
-  const unit = locale === "fr" ? "pi" : "ft";
+  const L = plannerLabels;
   const picked: PickedBooth | null = booth
     ? {
         type: booth.type,
-        width: booth.width,
-        depth: booth.depth,
-        spot: booth.spot,
+        tables: booth.tables,
         summary: [
           boothTypes.find((b) => b.id === booth.type)?.name[locale],
-          `${booth.width} × ${booth.depth} ${unit}`,
-          booth.spot ?? plannerLabels.formNoSpot,
+          booth.tables.length === 1
+            ? fill(L.tableSingle, { id: booth.tables[0] })
+            : booth.tables.length === 2
+              ? fill(L.tablesList, { a: booth.tables[0], b: booth.tables[1] })
+              : L.formNoSpot,
+          `${formatCad(booth.priceCad, locale)} CAD`,
         ].join(", "),
       }
     : null;
@@ -82,9 +86,9 @@ export function BoothPlannerSection({
                 locale={locale}
                 plan={plan}
                 boothTypes={boothTypes}
-                takenSpots={takenSpots}
+                bookings={bookings}
+                eventTitle={eventTitle}
                 labels={plannerLabels}
-                zoneLabels={zoneLabels}
                 initial={booth}
                 onReserve={(choice) => {
                   setBooth(choice);

@@ -67,8 +67,12 @@ export type DesiEvent = {
   registrationOpen?: boolean;
   /** Show the 3D booth planner for this venue on the event page. */
   floorPlan?: "hampton-dorval";
-  /** Spots already given to vendors, e.g. ["A1", "C2"]. Shown as reserved in the planner. */
-  takenSpots?: string[];
+  /**
+   * Tables already booked, by table number, with the vendor's name shown on the plan,
+   * e.g. { "13": "TF Styles", "15": "Royal Virsa Edit", "16": "Royal Virsa Edit" }.
+   * Any table not listed shows as available.
+   */
+  bookings?: Record<string, string>;
   /** Force an event into "past" (useful when the date is unknown). */
   status?: "upcoming" | "past";
 };

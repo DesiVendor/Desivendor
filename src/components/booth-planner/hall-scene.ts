@@ -1,296 +1,246 @@
 /**
  * 3D view of the event hall, built with three.js.
  * Loaded on demand (dynamic import) so it never weighs down other pages.
- * Units are feet; the hall centre is (0, 0).
+ * Units are feet; the building's centre is (0, 0).
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { FloorPlan, Spot } from "@/content/floor-plans/types";
+import type { FloorPlan, Table } from "@/content/floor-plans/types";
 
 export type SceneState = {
-  selectedId: string | null;
-  boothWidth: number;
-  boothDepth: number;
-  tables: number;
-  corner: boolean;
-  fitIds: Set<string>;
-  takenIds: Set<string>;
-  businessName: string;
+  /** Tables the visitor has picked. */
+  selected: Set<string>;
+  /** Tables the visitor can pick for the chosen booth type. */
+  pickable: Set<string>;
+  /** Booked tables and the vendor on each. */
+  bookings: Record<string, string>;
 };
 
 export type SceneLabels = {
   entrance: string;
-  zones: Record<string, string>;
+  door: string;
+  stage: string;
+  available: string;
+  yourBooth: string;
+  eventTitle: string;
+  tagline: string;
 };
 
 export type HallScene = {
   update(state: SceneState): void;
-  focus(spotId: string | null): void;
+  focus(tableIds: string[]): void;
   resetView(): void;
   dispose(): void;
 };
 
-const COLORS = {
+/** Brand colours, matching the site's tokens. */
+const C = {
   floor: 0xd9d3c7,
   wall: 0xf4f1ec,
-  trim: 0x16224a,
-  tileAvailable: 0xffffff,
-  tileNoFit: 0xc8ccd8,
-  tileTaken: 0x8c93a8,
-  tileHover: 0xf6dfa4,
-  tileSelected: 0xe3a21a,
-  cloth: 0xffffff,
-  runner: 0xe3a21a,
   navy: 0x16224a,
+  midnight: 0x0d1530,
+  marigold: 0xe3a21a,
+  marigoldSoft: 0xf6dfa4,
   rani: 0xb5175a,
-  drape: 0xe9e6f0,
+  sky: 0x5fa8d3,
+  cloth: 0xfbfbfd,
   chair: 0x3a3f55,
-  food: 0xf6dfa4,
-  kids: 0xf9d5e5,
+  leg: 0x9a9fb2,
+  door: 0xc9b48a,
+};
+const CSS = {
+  navy: "#16224a",
+  marigold: "#e3a21a",
+  marigoldSoft: "#f6dfa4",
+  marigoldText: "#8a5a00",
+  sky: "#5fa8d3",
+  paper: "#fbfbfd",
+  rani: "#b5175a",
 };
 
-const WALL_HEIGHT = 11;
+const WALL_H = 10;
+const INNER_WALL_H = 3.2;
 const TABLE_H = 2.5;
-const TABLE_D = 2.5;
 
 function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Text drawn onto a canvas, used for floor labels and the booth banner. */
-function textTexture(text: string, opts: { color: string; bg?: string; font: string; w: number; h: number }) {
+function canvasTexture(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement("canvas");
-  const scale = 2;
-  canvas.width = opts.w * scale;
-  canvas.height = opts.h * scale;
+  canvas.width = w * 2;
+  canvas.height = h * 2;
   const ctx = canvas.getContext("2d")!;
-  ctx.scale(scale, scale);
-  if (opts.bg) {
-    ctx.fillStyle = opts.bg;
-    ctx.fillRect(0, 0, opts.w, opts.h);
-  }
-  ctx.fillStyle = opts.color;
-  ctx.font = opts.font;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  // Shrink long text to fit.
-  let size = parseFloat(opts.font);
-  while (ctx.measureText(text).width > opts.w * 0.88 && size > 8) {
-    size -= 2;
-    ctx.font = opts.font.replace(/\d+(\.\d+)?px/, `${size}px`);
-  }
-  ctx.fillText(text, opts.w / 2, opts.h / 2);
+  ctx.scale(2, 2);
+  draw(ctx);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   return tex;
 }
 
-function floorLabel(text: string, width: number, height: number, color = "#16224a") {
-  const tex = textTexture(text, { color, font: "600 64px system-ui, sans-serif", w: 512, h: 128 });
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(width, height),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }),
-  );
-  mesh.rotation.x = -Math.PI / 2;
-  return mesh;
-}
-
-function box(w: number, h: number, d: number, color: number, opts: { shadow?: boolean } = {}) {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.85 }),
-  );
-  if (opts.shadow !== false) {
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+/** Fit a line of text into a width by shrinking the font. */
+function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, font: (size: number) => string, start: number) {
+  let size = start;
+  ctx.font = font(size);
+  while (ctx.measureText(text).width > maxWidth && size > 10) {
+    size -= 2;
+    ctx.font = font(size);
   }
+  return size;
+}
+
+/** The Desi Vendors mark: a navy disc, a marigold ring and a sky-blue crescent. */
+function drawMark(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  ctx.fillStyle = CSS.navy;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = CSS.marigold;
+  ctx.lineWidth = r * 0.07;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.88, 0, Math.PI * 2);
+  ctx.stroke();
+  // Crescent: a sky disc with a navy disc cut out of it
+  ctx.fillStyle = CSS.sky;
+  ctx.beginPath();
+  ctx.arc(cx - r * 0.05, cy + r * 0.04, r * 0.56, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = CSS.navy;
+  ctx.beginPath();
+  ctx.arc(cx + r * 0.2, cy - r * 0.14, r * 0.48, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = CSS.marigold;
+  ctx.beginPath();
+  ctx.arc(cx + r * 0.3, cy - r * 0.32, r * 0.06, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function plane(w: number, h: number, map: THREE.Texture, opts: { transparent?: boolean } = {}) {
+  return new THREE.Mesh(
+    new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map, transparent: opts.transparent ?? false, depthWrite: !opts.transparent }),
+  );
+}
+
+function floorText(text: string, w: number, h: number, color: string, weight = 700) {
+  const tex = canvasTexture(512, 128, (ctx) => {
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    fitText(ctx, text, 490, (s) => `${weight} ${s}px system-ui, sans-serif`, 72);
+    ctx.fillText(text, 256, 64);
+  });
+  const m = plane(w, h, tex, { transparent: true });
+  m.rotation.x = -Math.PI / 2;
+  return m;
+}
+
+function box(w: number, h: number, d: number, color: number, shadow = true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.85 }));
+  mesh.castShadow = shadow;
+  mesh.receiveShadow = shadow;
   return mesh;
 }
 
-/** A clothed 6 ft (or 3 ft) table with a few products on top. Front edge faces +z. */
-function table(length: number, seed: number) {
+/** A clothed table. Local front faces +z. */
+function clothedTable(t: Table, cloth: number, runner: number | null, products: boolean, seed: number) {
   const g = new THREE.Group();
-  const cloth = box(length, TABLE_H, TABLE_D, COLORS.cloth);
-  cloth.position.y = TABLE_H / 2;
-  g.add(cloth);
-  const runner = box(length + 0.02, TABLE_H * 0.55, 0.05, COLORS.runner, { shadow: false });
-  runner.position.set(0, TABLE_H * 0.62, TABLE_D / 2 + 0.01);
-  g.add(runner);
-  const palette = [0xb5175a, 0x16224a, 0xe3a21a, 0x2f6b4f, 0x7a4fb5, 0xd65f2a];
-  const count = Math.max(2, Math.round(length * 0.8));
-  for (let i = 0; i < count; i++) {
-    const c = palette[(seed + i) % palette.length];
-    const tall = (seed + i) % 3 === 0;
-    const item = tall
-      ? new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.9, 12), new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }))
-      : box(0.6, 0.35, 0.45, c);
-    item.castShadow = true;
-    const x = -length / 2 + 0.5 + ((length - 1) * (i + 0.5)) / count;
-    item.position.set(x, TABLE_H + (tall ? 0.45 : 0.18), ((i % 2) - 0.5) * 0.7);
-    g.add(item);
+  const top = box(t.width, TABLE_H, t.depth, cloth);
+  top.position.y = TABLE_H / 2;
+  g.add(top);
+  if (runner !== null) {
+    const r = box(t.width + 0.02, TABLE_H * 0.5, 0.05, runner, false);
+    r.position.set(0, TABLE_H * 0.62, t.depth / 2 + 0.01);
+    g.add(r);
   }
+  if (products) {
+    const palette = [C.rani, C.navy, C.marigold, 0x2f6b4f, 0x7a4fb5, 0xd65f2a];
+    const n = Math.max(2, Math.round(t.width * 0.8));
+    for (let i = 0; i < n; i++) {
+      const c = palette[(seed + i) % palette.length];
+      const tall = (seed + i) % 3 === 0;
+      const item = tall
+        ? new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.9, 12), new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }))
+        : box(0.6, 0.35, 0.45, c);
+      item.castShadow = true;
+      item.position.set(-t.width / 2 + 0.45 + ((t.width - 0.9) * (i + 0.5)) / n, TABLE_H + (tall ? 0.45 : 0.18), ((i % 2) - 0.5) * 0.6);
+      g.add(item);
+    }
+  }
+  return g;
+}
+
+/** A pull-up banner behind the table with the vendor's name. */
+function vendorSign(name: string, width: number) {
+  const g = new THREE.Group();
+  // A real pull-up banner: about 2.8 ft wide and 6 ft tall, whatever the table.
+  const w = Math.min(width, 4);
+  const tex = canvasTexture(512, 768, (ctx) => {
+    ctx.fillStyle = CSS.navy;
+    ctx.fillRect(0, 0, 512, 768);
+    ctx.fillStyle = CSS.marigold;
+    ctx.fillRect(0, 0, 512, 18);
+    ctx.fillRect(0, 750, 512, 18);
+    drawMark(ctx, 256, 170, 92);
+    ctx.fillStyle = CSS.marigoldSoft;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const words = name.split(" ");
+    const lines: string[] = [];
+    let line = "";
+    ctx.font = "700 76px Georgia, serif";
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width > 440 && line) {
+        lines.push(line);
+        line = word;
+      } else line = test;
+    }
+    lines.push(line);
+    const size = lines.length > 2 ? 60 : 76;
+    ctx.font = `700 ${size}px Georgia, serif`;
+    lines.slice(0, 3).forEach((l, i) => ctx.fillText(l, 256, 400 + (i - (lines.length - 1) / 2) * (size * 1.15)));
+  });
+  const banner = plane(w, w * 1.5, tex);
+  banner.position.y = (w * 1.5) / 2 + 0.3;
+  const back = box(w, w * 1.5, 0.08, C.leg);
+  back.position.set(0, banner.position.y, -0.05);
+  const foot = box(w * 0.7, 0.25, 0.8, C.leg);
+  foot.position.y = 0.12;
+  g.add(back, banner, foot);
   return g;
 }
 
 function chair() {
   const g = new THREE.Group();
-  const seat = box(1.4, 0.15, 1.4, COLORS.chair);
+  const seat = box(1.4, 0.15, 1.4, C.chair);
   seat.position.y = 1.5;
-  const back = box(1.4, 1.5, 0.15, COLORS.chair);
+  const back = box(1.4, 1.5, 0.15, C.chair);
   back.position.set(0, 2.3, -0.65);
   g.add(seat, back);
-  for (const [x, z] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) {
-    const leg = box(0.1, 1.5, 0.1, 0x9a9fb2);
-    leg.position.set(x, 0.75, z);
-    g.add(leg);
-  }
   return g;
-}
-
-/** A simple generic table that fills every spot not chosen by the visitor. */
-function genericBooth(spot: Spot, seed: number) {
-  const g = new THREE.Group();
-  const len = Math.min(6, spot.width - 1);
-  if (spot.corner) {
-    const t1 = table(len, seed);
-    t1.position.set(0, 0, spot.depth / 2 - 1.6);
-    g.add(t1);
-  } else {
-    const t = table(len, seed);
-    t.position.z = spot.depth / 2 - 1.6;
-    g.add(t);
-  }
-  return g;
-}
-
-/** The visitor's booth, built at the size they chose. Local front faces +z. */
-function detailedBooth(state: SceneState, spot: Spot, labels: { banner: string }) {
-  const g = new THREE.Group();
-  const w = state.boothWidth;
-  const d = state.boothDepth;
-
-  // Booth carpet
-  const carpet = new THREE.Mesh(
-    new THREE.PlaneGeometry(w, d),
-    new THREE.MeshStandardMaterial({ color: 0xf0c35a, roughness: 1 }),
-  );
-  carpet.rotation.x = -Math.PI / 2;
-  carpet.position.y = 0.05;
-  carpet.receiveShadow = true;
-  g.add(carpet);
-
-  const bannerTex = textTexture(labels.banner, {
-    color: "#f6dfa4",
-    bg: "#16224a",
-    font: "700 72px Georgia, serif",
-    w: 1024,
-    h: 256,
-  });
-
-  const backdrop = (length: number) => {
-    const bg = new THREE.Group();
-    const wall = box(length, 7, 0.25, COLORS.navy);
-    wall.position.y = 3.5;
-    bg.add(wall);
-    const banner = new THREE.Mesh(
-      new THREE.PlaneGeometry(Math.min(length - 0.6, 10), Math.min(length - 0.6, 10) / 4),
-      new THREE.MeshBasicMaterial({ map: bannerTex }),
-    );
-    banner.position.set(0, 5.4, 0.14);
-    bg.add(banner);
-    return bg;
-  };
-
-  if (state.corner) {
-    // L-shaped: backdrops on the two wall sides, tables on the two open sides.
-    const mirror = spot.x > 0 ? -1 : 1; // C2 sits in the right-hand corner
-    const back = backdrop(w);
-    back.position.z = -d / 2 + 0.15;
-    const side = backdrop(d);
-    side.rotation.y = (Math.PI / 2) * mirror;
-    side.position.x = (-w / 2 + 0.15) * mirror;
-    g.add(back, side);
-    const t1 = table(6, 1);
-    t1.position.set(-0.8 * mirror, 0, d / 2 - 1.5);
-    const t2 = table(4.5, 4);
-    t2.rotation.y = (Math.PI / 2) * mirror;
-    t2.position.set((w / 2 - 1.5) * mirror, 0, -1.2);
-    g.add(t1, t2);
-    const c = chair();
-    c.position.set(-0.5 * mirror, 0, 0);
-    c.rotation.y = Math.PI / 4 * mirror;
-    g.add(c);
-  } else {
-    const back = backdrop(w);
-    back.position.z = -d / 2 + 0.15;
-    g.add(back);
-    // Pipe-and-drape side panels
-    for (const side of [-1, 1]) {
-      const drape = box(0.12, 3, d - 0.3, COLORS.drape);
-      drape.position.set((side * w) / 2, 1.5, 0.15);
-      g.add(drape);
-    }
-    const tables = state.tables;
-    if (tables === 0.5) {
-      const t = table(3, 2);
-      t.position.z = d / 2 - 1.5;
-      g.add(t);
-    } else {
-      const n = Math.max(1, Math.round(tables));
-      const len = Math.min(6, (w - 0.6) / n);
-      for (let i = 0; i < n; i++) {
-        const t = table(len, i * 3);
-        t.position.set(-((n - 1) * len) / 2 + i * len, 0, d / 2 - 1.5);
-        g.add(t);
-      }
-    }
-    const chairs = tables >= 2 ? 2 : 1;
-    for (let i = 0; i < chairs; i++) {
-      const c = chair();
-      c.position.set(chairs === 1 ? 0 : (i - 0.5) * 3, 0, d / 2 - 3.6);
-      g.add(c);
-    }
-  }
-
-  // Dimension labels on the floor in front of the booth
-  const widthLabel = floorLabel(`${w} ft`, 4, 1, "#8a5a00");
-  widthLabel.position.set(0, 0.07, d / 2 + 0.9);
-  const depthLabel = floorLabel(`${d} ft`, 4, 1, "#8a5a00");
-  depthLabel.rotation.z = Math.PI / 2;
-  depthLabel.position.set(w / 2 + 0.9, 0.07, 0);
-  g.add(widthLabel, depthLabel);
-
-  return g;
-}
-
-/** Rotation of a spot: corners stay square to the walls. */
-function spotRotation(spot: Spot) {
-  return spot.corner ? 0 : THREE.MathUtils.degToRad(spot.facing);
 }
 
 export function createHallScene(
   container: HTMLElement,
   plan: FloorPlan,
-  labels: SceneLabels & { banner: string },
+  labels: SceneLabels,
   handlers: { onPick(id: string): void; onHover(id: string | null): void },
 ): HallScene {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.domElement.style.display = "block";
-  renderer.domElement.style.width = "100%";
-  renderer.domElement.style.height = "100%";
-  renderer.domElement.style.touchAction = "none";
+  Object.assign(renderer.domElement.style, { display: "block", width: "100%", height: "100%", touchAction: "none", cursor: "grab" });
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xeef0f6);
 
-  const camera = new THREE.PerspectiveCamera(38, 1, 1, 500);
-  const HOME = { pos: new THREE.Vector3(0, 58, 62), target: new THREE.Vector3(0, 0, 1) };
+  const camera = new THREE.PerspectiveCamera(38, 1, 1, 600);
+  const HOME = { pos: new THREE.Vector3(0, 66, 66), target: new THREE.Vector3(0, 0, 2) };
   camera.position.copy(HOME.pos);
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -298,18 +248,17 @@ export function createHallScene(
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = THREE.MathUtils.degToRad(78);
-  controls.minDistance = 14;
-  controls.maxDistance = 120;
+  controls.minDistance = 12;
+  controls.maxDistance = 140;
   controls.screenSpacePanning = false;
   controls.update();
 
-  // Lighting
   scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa0b8, 1.7));
   const sun = new THREE.DirectionalLight(0xfff4e0, 1.5);
-  sun.position.set(22, 45, 28);
+  sun.position.set(24, 50, 30);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 32, bottom: -32, near: 1, far: 120 });
+  Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 35, bottom: -35, near: 1, far: 140 });
   sun.shadow.bias = -0.0005;
   scene.add(sun);
 
@@ -317,161 +266,189 @@ export function createHallScene(
   const D = plan.depth;
 
   // Floor
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(W, D),
-    new THREE.MeshStandardMaterial({ color: COLORS.floor, roughness: 1 }),
-  );
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ color: C.floor, roughness: 1 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
 
-  // Walls: tall at the back and sides, low at the front so the camera can see in.
-  const wallMat = new THREE.MeshStandardMaterial({ color: COLORS.wall, roughness: 0.95 });
-  const addWall = (w: number, h: number, d: number, x: number, z: number) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-    m.position.set(x, h / 2, z);
+  // Walls: the back and side walls stand tall, the front wall and the wall between the rooms stay low.
+  const wallMat = new THREE.MeshStandardMaterial({ color: C.wall, roughness: 0.95 });
+  const addWall = ([x1, z1, x2, z2]: [number, number, number, number], height: number) => {
+    const len = Math.hypot(x2 - x1, z2 - z1);
+    if (len < 0.1) return;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, height, 0.5), wallMat);
+    m.position.set((x1 + x2) / 2, height / 2, (z1 + z2) / 2);
+    m.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
     m.receiveShadow = true;
     scene.add(m);
   };
-  addWall(W + 1, WALL_HEIGHT, 0.5, 0, -D / 2 - 0.25);
-  addWall(0.5, WALL_HEIGHT, D, -W / 2 - 0.25, 0);
-  addWall(0.5, WALL_HEIGHT, D, W / 2 + 0.25, 0);
-  const doorL = plan.entrance.x - plan.entrance.width / 2;
-  const doorR = plan.entrance.x + plan.entrance.width / 2;
-  addWall(doorL + W / 2, 1.2, 0.5, (-W / 2 + doorL) / 2, D / 2 + 0.25);
-  addWall(W / 2 - doorR, 1.2, 0.5, (doorR + W / 2) / 2, D / 2 + 0.25);
+  const frontZ = D / 2;
+  const isFront = (w: [number, number, number, number]) => Math.abs(w[1] - frontZ) < 0.3 && Math.abs(w[3] - frontZ) < 0.3;
+  for (const w of plan.walls) addWall(w, isFront(w) ? 1.2 : WALL_H);
+  for (const w of plan.innerWalls) addWall(w, INNER_WALL_H);
 
-  // Navy skirting along the walls
-  const trimMat = new THREE.MeshStandardMaterial({ color: COLORS.trim });
-  const trim = new THREE.Mesh(new THREE.BoxGeometry(W, 0.6, 0.55), trimMat);
-  trim.position.set(0, 0.3, -D / 2 - 0.2);
-  scene.add(trim);
-
-  // Entrance marker
-  const entrance = floorLabel(labels.entrance, 10, 2.5, "#16224a");
-  entrance.position.set(plan.entrance.x, 0.06, D / 2 - 1.6);
-  scene.add(entrance);
-  const doorMat = new THREE.Mesh(
-    new THREE.PlaneGeometry(plan.entrance.width, 2),
-    new THREE.MeshStandardMaterial({ color: COLORS.navy, roughness: 1 }),
-  );
-  doorMat.rotation.x = -Math.PI / 2;
-  doorMat.position.set(plan.entrance.x, 0.04, D / 2 - 0.2);
-  scene.add(doorMat);
-
-  // Zones: food, kids, welcome desk
-  for (const zone of plan.zones) {
-    if (zone.kind === "welcome") {
-      const desk = box(zone.width, 3, zone.depth, COLORS.navy);
-      desk.position.set(zone.x, 1.5, zone.z);
-      scene.add(desk);
-      const lbl = floorLabel(labels.zones[zone.id] ?? zone.id, 7, 1.6);
-      lbl.position.set(zone.x, 0.06, zone.z - zone.depth / 2 - 1);
-      scene.add(lbl);
-      continue;
-    }
-    const pad = new THREE.Mesh(
-      new THREE.PlaneGeometry(zone.width, zone.depth),
-      new THREE.MeshStandardMaterial({ color: zone.kind === "food" ? COLORS.food : COLORS.kids, roughness: 1 }),
+  // Doors: a marigold threshold and a label
+  for (const d of plan.doors) {
+    const mat = new THREE.Mesh(
+      new THREE.PlaneGeometry(d.along === "x" ? d.width : 2, d.along === "x" ? 2 : d.width),
+      new THREE.MeshStandardMaterial({ color: d.kind === "entrance" ? C.marigold : C.door, roughness: 1 }),
     );
-    pad.rotation.x = -Math.PI / 2;
-    pad.position.set(zone.x, 0.03, zone.z);
-    pad.receiveShadow = true;
-    scene.add(pad);
-    const lbl = floorLabel(labels.zones[zone.id] ?? zone.id, 10, 2.2);
-    lbl.position.set(zone.x, 0.06, zone.z + zone.depth / 2 - 1.3);
-    scene.add(lbl);
-
-    if (zone.kind === "food") {
-      for (const [dx, dz] of [[-4, -1.5], [3.5, -1.5]]) {
-        const top = new THREE.Mesh(
-          new THREE.CylinderGeometry(1.8, 1.8, 0.15, 24),
-          new THREE.MeshStandardMaterial({ color: 0xffffff }),
-        );
-        top.position.set(zone.x + dx, 2.5, zone.z + dz);
-        top.castShadow = true;
-        const leg = box(0.3, 2.4, 0.3, 0x9a9fb2);
-        leg.position.set(zone.x + dx, 1.2, zone.z + dz);
-        scene.add(top, leg);
-        for (let a = 0; a < 4; a++) {
-          const c = chair();
-          const ang = (a * Math.PI) / 2;
-          c.position.set(zone.x + dx + Math.sin(ang) * 2.6, 0, zone.z + dz + Math.cos(ang) * 2.6);
-          c.rotation.y = ang + Math.PI;
-          c.scale.setScalar(0.8);
-          scene.add(c);
-        }
-      }
-    } else {
-      // A little bouncy castle, like the ones at our Eid events
-      const base = box(7, 2, 5, 0xe8463a);
-      base.position.set(zone.x, 1, zone.z - 1);
-      scene.add(base);
-      const colors = [0xf4c430, 0x2b6cd8, 0xf4c430, 0x2b6cd8];
-      [[-3, -3.2], [3, -3.2], [-3, 1.2], [3, 1.2]].forEach(([dx, dz], i) => {
-        const tower = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.7, 0.7, 4, 16),
-          new THREE.MeshStandardMaterial({ color: colors[i] }),
-        );
-        tower.position.set(zone.x + dx, 2, zone.z + dz);
-        tower.castShadow = true;
-        const cone = new THREE.Mesh(
-          new THREE.ConeGeometry(0.9, 1.6, 16),
-          new THREE.MeshStandardMaterial({ color: 0xe8463a }),
-        );
-        cone.position.set(zone.x + dx, 4.8, zone.z + dz);
-        scene.add(tower, cone);
+    mat.rotation.x = -Math.PI / 2;
+    mat.position.set(d.x + (d.along === "z" ? 1 : 0), 0.03, d.z);
+    scene.add(mat);
+    if (d.kind === "entrance") {
+      const lbl = floorText(labels.entrance, 9, 2.2, CSS.navy);
+      lbl.rotation.z = Math.PI / 2;
+      lbl.position.set(d.x + 3.2, 0.05, d.z);
+      scene.add(lbl);
+      // Welcome arch over the entrance, in Desi Vendors colours
+      const archTex = canvasTexture(1024, 256, (ctx) => {
+        ctx.fillStyle = CSS.navy;
+        ctx.fillRect(0, 0, 1024, 256);
+        drawMark(ctx, 128, 128, 92);
+        ctx.fillStyle = CSS.marigoldSoft;
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "left";
+        fitText(ctx, "Desi Vendors", 760, (s) => `700 ${s}px Georgia, serif`, 110);
+        ctx.fillText("Desi Vendors", 250, 128);
       });
+      const sign = plane(d.width + 2, (d.width + 2) / 4, archTex);
+      sign.rotation.y = Math.PI / 2;
+      sign.position.set(d.x + 0.35, 8.6, d.z);
+      scene.add(sign);
     }
   }
 
-  // Spots
-  type SpotObj = { spot: Spot; group: THREE.Group; tile: THREE.Mesh; mat: THREE.MeshStandardMaterial; generic: THREE.Group };
-  const spotObjs = new Map<string, SpotObj>();
-  const tiles: THREE.Mesh[] = [];
-  plan.spots.forEach((spot, i) => {
+  // Back wall banner: the Desi Vendors brand across the main hall
+  {
+    const tex = canvasTexture(2048, 384, (ctx) => {
+      ctx.fillStyle = CSS.navy;
+      ctx.fillRect(0, 0, 2048, 384);
+      ctx.fillStyle = CSS.marigold;
+      ctx.fillRect(0, 0, 2048, 14);
+      ctx.fillRect(0, 370, 2048, 14);
+      drawMark(ctx, 230, 192, 140);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = CSS.paper;
+      fitText(ctx, labels.eventTitle, 1600, (s) => `700 ${s}px Georgia, serif`, 120);
+      ctx.fillText(labels.eventTitle, 420, 200);
+      ctx.fillStyle = CSS.marigoldSoft;
+      ctx.font = "600 64px system-ui, sans-serif";
+      ctx.fillText(`Desi Vendors. ${labels.tagline}`, 420, 300);
+    });
+    const banner = plane(30, 30 * (384 / 2048), tex);
+    banner.position.set(0, 7.4, -D / 2 + 0.3);
+    scene.add(banner);
+  }
+
+  // Stage, with a rani pink backdrop and the brand on it
+  if (plan.stage) {
+    const s = plan.stage;
+    const deck = box(s.width, 1.2, s.depth, C.rani);
+    deck.position.set(s.x, 0.6, s.z);
+    scene.add(deck);
+    const tex = canvasTexture(1024, 512, (ctx) => {
+      ctx.fillStyle = CSS.rani;
+      ctx.fillRect(0, 0, 1024, 512);
+      drawMark(ctx, 512, 190, 130);
+      ctx.fillStyle = CSS.paper;
+      ctx.textAlign = "center";
+      ctx.font = "700 96px Georgia, serif";
+      ctx.fillText("Desi Vendors", 512, 420);
+    });
+    const backdrop = plane(s.depth, s.depth / 2, tex);
+    backdrop.rotation.y = -Math.PI / 2;
+    backdrop.position.set(W / 2 - 0.3, 1.2 + s.depth / 4 + 0.6, s.z);
+    scene.add(backdrop);
+    const lbl = floorText(labels.stage, 6, 1.5, CSS.rani);
+    lbl.rotation.z = Math.PI / 2;
+    lbl.position.set(s.x - s.width / 2 - 1.2, 0.05, s.z);
+    scene.add(lbl);
+  }
+
+  // The logo painted on the floor in the middle of the hall
+  {
+    const L = plan.logoSpot;
+    const tex = canvasTexture(1024, 1024, (ctx) => {
+      ctx.globalAlpha = 0.9;
+      drawMark(ctx, 512, 420, 300);
+      ctx.fillStyle = CSS.navy;
+      ctx.textAlign = "center";
+      ctx.font = "700 120px Georgia, serif";
+      ctx.fillText("Desi Vendors", 512, 880);
+    });
+    const decal = plane(L.size, L.size, tex, { transparent: true });
+    decal.rotation.x = -Math.PI / 2;
+    decal.position.set(L.x, 0.04, L.z);
+    scene.add(decal);
+  }
+
+  for (const f of plan.fixtures) {
+    const t = box(f.width, TABLE_H, f.depth, C.marigoldSoft);
+    t.position.set(f.x, TABLE_H / 2, f.z);
+    scene.add(t);
+  }
+
+  /** Free floor behind a table (towards its back) before the nearest wall, in feet. */
+  const allWalls = [...plan.walls, ...plan.innerWalls];
+  function spaceBehind(t: Table) {
+    const a = THREE.MathUtils.degToRad(t.facing);
+    const bx = -Math.round(Math.sin(a));
+    const bz = -Math.round(Math.cos(a));
+    const ox = t.x + (bx * t.depth) / 2;
+    const oz = t.z + (bz * t.depth) / 2;
+    let best = 99;
+    for (const [x1, z1, x2, z2] of allWalls) {
+      if (bz !== 0 && Math.abs(z1 - z2) < 0.01) {
+        const d = (z1 - oz) * bz;
+        const within = ox >= Math.min(x1, x2) - t.width / 2 && ox <= Math.max(x1, x2) + t.width / 2;
+        if (d > 0 && within) best = Math.min(best, d);
+      }
+      if (bx !== 0 && Math.abs(x1 - x2) < 0.01) {
+        const d = (x1 - ox) * bx;
+        const within = oz >= Math.min(z1, z2) - t.width / 2 && oz <= Math.max(z1, z2) + t.width / 2;
+        if (d > 0 && within) best = Math.min(best, d);
+      }
+    }
+    return best;
+  }
+
+  // Tables
+  type TableObj = {
+    table: Table;
+    group: THREE.Group;
+    hit: THREE.Mesh;
+    tile: THREE.Mesh;
+    tileMat: THREE.MeshStandardMaterial;
+    dressing: THREE.Group | null;
+  };
+  const objs = new Map<string, TableObj>();
+  const hits: THREE.Mesh[] = [];
+  plan.tables.forEach((t) => {
     const group = new THREE.Group();
-    group.position.set(spot.x, 0, spot.z);
-    group.rotation.y = spotRotation(spot);
-    const mat = new THREE.MeshStandardMaterial({ color: COLORS.tileAvailable, roughness: 0.9 });
-    const tile = new THREE.Mesh(new THREE.BoxGeometry(spot.width, 0.08, spot.depth), mat);
-    tile.position.y = 0.04;
+    group.position.set(t.x, 0, t.z);
+    group.rotation.y = THREE.MathUtils.degToRad(t.facing);
+    // A floor tile around the table shows its state; it is also what the pointer hits.
+    const tileMat = new THREE.MeshStandardMaterial({ color: C.floor, roughness: 1, transparent: true, opacity: 0 });
+    const tile = new THREE.Mesh(new THREE.BoxGeometry(t.width + 0.8, 0.06, t.depth + 2.6), tileMat);
+    tile.position.set(0, 0.03, -0.9);
     tile.receiveShadow = true;
-    tile.userData.spotId = spot.id;
-    tiles.push(tile);
-    const edges = new THREE.LineSegments(
-      new THREE.EdgesGeometry(tile.geometry),
-      new THREE.LineBasicMaterial({ color: COLORS.navy, transparent: true, opacity: 0.35 }),
-    );
-    edges.position.copy(tile.position);
-    const label = floorLabel(spot.id, 3, 0.75);
-    label.position.set(0, 0.1, spot.depth / 2 - 0.5);
-    const generic = genericBooth(spot, i);
-    group.add(tile, edges, label, generic);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(t.width + 0.8, 3.2, t.depth + 2.6), new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.set(0, 1.6, -0.9);
+    hit.userData.tableId = t.id;
+    hits.push(hit);
+    const num = floorText(t.id, 2.6, 0.65, CSS.navy, 800);
+    num.position.set(0, 0.08, t.depth / 2 + 0.6);
+    group.add(tile, hit, num);
     scene.add(group);
-    spotObjs.set(spot.id, { spot, group, tile, mat, generic });
+    objs.set(t.id, { table: t, group, hit, tile, tileMat, dressing: null });
   });
 
   let current: SceneState | null = null;
   let hoverId: string | null = null;
-  let detailed: THREE.Group | null = null;
 
-  function paint() {
-    if (!current) return;
-    for (const { spot, mat, generic } of spotObjs.values()) {
-      const selected = current.selectedId === spot.id;
-      let color = COLORS.tileAvailable;
-      if (current.takenIds.has(spot.id)) color = COLORS.tileTaken;
-      else if (!current.fitIds.has(spot.id)) color = COLORS.tileNoFit;
-      if (hoverId === spot.id && !selected && current.fitIds.has(spot.id) && !current.takenIds.has(spot.id))
-        color = COLORS.tileHover;
-      if (selected) color = COLORS.tileSelected;
-      mat.color.setHex(color);
-      generic.visible = !selected;
-    }
-  }
-
-  function disposeGroup(g: THREE.Object3D) {
+  function disposeTree(g: THREE.Object3D) {
     g.traverse((o) => {
       const m = o as THREE.Mesh;
       m.geometry?.dispose();
@@ -483,22 +460,86 @@ export function createHallScene(
     });
   }
 
-  function rebuildDetailed() {
-    if (detailed) {
-      detailed.parent?.remove(detailed);
-      disposeGroup(detailed);
-      detailed = null;
-    }
-    if (!current?.selectedId) return;
-    const obj = spotObjs.get(current.selectedId);
-    if (!obj) return;
-    detailed = detailedBooth(current, obj.spot, { banner: current.businessName || labels.banner });
-    // Push the booth against the back of the spot, so extra spot depth becomes aisle space.
-    if (!current.corner) detailed.position.z = -(obj.spot.depth - current.boothDepth) / 2;
-    obj.group.add(detailed);
+  /** Dress each table for its state: booked (vendor sign), selected, available. */
+  function dress(state: SceneState, prev: SceneState | null) {
+    plan.tables.forEach((t, i) => {
+      const o = objs.get(t.id)!;
+      const vendor = state.bookings[t.id];
+      const selected = state.selected.has(t.id);
+      const key = vendor ? `b:${vendor}` : selected ? "s" : "a";
+      const prevKey = prev ? (prev.bookings[t.id] ? `b:${prev.bookings[t.id]}` : prev.selected.has(t.id) ? "s" : "a") : null;
+      if (o.dressing && key === prevKey) return;
+      if (o.dressing) {
+        o.group.remove(o.dressing);
+        disposeTree(o.dressing);
+      }
+      const d = new THREE.Group();
+      if (vendor) {
+        d.add(clothedTable(t, C.navy, C.marigold, true, i));
+        // One sign per vendor: on the first of their tables
+        const first = plan.tables.find((x) => state.bookings[x.id] === vendor);
+        const room = spaceBehind(t);
+        if (first?.id === t.id) {
+          const sign = vendorSign(vendor, t.width);
+          sign.position.z = -t.depth / 2 - Math.max(0.3, Math.min(1.8, room - 0.45));
+          d.add(sign);
+        }
+        if (room > 1.6) {
+          const c = chair();
+          c.position.z = -t.depth / 2 - Math.min(0.9, room / 2 - 0.2);
+          d.add(c);
+        }
+      } else if (selected) {
+        d.add(clothedTable(t, C.cloth, C.marigold, false, i));
+        const tex = canvasTexture(512, 768, (ctx) => {
+          ctx.fillStyle = CSS.marigold;
+          ctx.fillRect(0, 0, 512, 768);
+          drawMark(ctx, 256, 230, 130);
+          ctx.fillStyle = CSS.navy;
+          ctx.textAlign = "center";
+          ctx.font = "700 80px Georgia, serif";
+          ctx.fillText(labels.yourBooth, 256, 560);
+        });
+        const w = Math.max(3, Math.min(t.width, 5));
+        const sign = plane(w, w * 1.5, tex);
+        sign.position.set(0, (w * 1.5) / 2 + 0.3, -t.depth / 2 - Math.max(0.3, Math.min(1.8, spaceBehind(t) - 0.45)));
+        d.add(sign);
+      } else {
+        d.add(clothedTable(t, C.cloth, null, false, i));
+        const lbl = floorText(labels.available, Math.min(t.width, 5), 0.9, CSS.marigoldText, 700);
+        lbl.position.set(0, 0.1, -t.depth / 2 - 1);
+        d.add(lbl);
+      }
+      o.dressing = d;
+      o.group.add(d);
+    });
   }
 
-  // Camera animation
+  function paint() {
+    if (!current) return;
+    for (const o of objs.values()) {
+      const id = o.table.id;
+      const booked = Boolean(current.bookings[id]);
+      const selected = current.selected.has(id);
+      const pickable = current.pickable.has(id);
+      let color = C.floor;
+      let opacity = 0;
+      if (selected) {
+        color = C.marigold;
+        opacity = 1;
+      } else if (!booked && pickable) {
+        color = hoverId === id ? C.marigold : C.marigoldSoft;
+        opacity = hoverId === id ? 0.9 : 0.85;
+      } else if (!booked) {
+        color = 0xc8ccd8;
+        opacity = 0.7;
+      }
+      o.tileMat.color.setHex(color);
+      o.tileMat.opacity = opacity;
+    }
+  }
+
+  // Camera moves
   let anim: { fromPos: THREE.Vector3; toPos: THREE.Vector3; fromT: THREE.Vector3; toT: THREE.Vector3; start: number; dur: number } | null = null;
   function flyTo(pos: THREE.Vector3, target: THREE.Vector3) {
     if (reducedMotion()) {
@@ -513,14 +554,12 @@ export function createHallScene(
   // Picking
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  function spotAt(ev: PointerEvent): string | null {
+  const tableAt = (ev: PointerEvent): string | null => {
     const rect = renderer.domElement.getBoundingClientRect();
-    pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    pointer.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObjects(tiles, false)[0];
-    return (hit?.object.userData.spotId as string) ?? null;
-  }
+    return (raycaster.intersectObjects(hits, false)[0]?.object.userData.tableId as string) ?? null;
+  };
   let downAt: { x: number; y: number } | null = null;
   const onDown = (e: PointerEvent) => {
     downAt = { x: e.clientX, y: e.clientY };
@@ -530,12 +569,12 @@ export function createHallScene(
     const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y);
     downAt = null;
     if (moved > 6) return;
-    const id = spotAt(e);
+    const id = tableAt(e);
     if (id) handlers.onPick(id);
   };
   const onMove = (e: PointerEvent) => {
     if (e.buttons) return;
-    const id = spotAt(e);
+    const id = tableAt(e);
     if (id !== hoverId) {
       hoverId = id;
       renderer.domElement.style.cursor = id ? "pointer" : "grab";
@@ -550,27 +589,24 @@ export function createHallScene(
       paint();
     }
   };
-  renderer.domElement.addEventListener("pointerdown", onDown);
-  renderer.domElement.addEventListener("pointerup", onUp);
-  renderer.domElement.addEventListener("pointermove", onMove);
-  renderer.domElement.addEventListener("pointerleave", onLeave);
-  renderer.domElement.style.cursor = "grab";
+  const el = renderer.domElement;
+  el.addEventListener("pointerdown", onDown);
+  el.addEventListener("pointerup", onUp);
+  el.addEventListener("pointermove", onMove);
+  el.addEventListener("pointerleave", onLeave);
 
-  // Sizing
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = container;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    // Pull back on narrow screens so the whole hall fits.
-    camera.fov = w / h < 1 ? 52 : 38;
+    camera.fov = w / h < 1 ? 56 : 38;
     camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize);
   ro.observe(container);
   resize();
 
-  // Only render while on screen
   let visible = true;
   const io = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -592,26 +628,18 @@ export function createHallScene(
 
   return {
     update(state) {
-      const needsRebuild =
-        !current ||
-        current.selectedId !== state.selectedId ||
-        current.boothWidth !== state.boothWidth ||
-        current.boothDepth !== state.boothDepth ||
-        current.tables !== state.tables ||
-        current.corner !== state.corner ||
-        current.businessName !== state.businessName;
+      dress(state, current);
       current = state;
       paint();
-      if (needsRebuild) rebuildDetailed();
     },
-    focus(spotId) {
-      const obj = spotId ? spotObjs.get(spotId) : null;
-      if (!obj) return;
-      const { spot } = obj;
-      const angle = spot.corner ? THREE.MathUtils.degToRad(spot.facing) : spotRotation(spot);
-      const dir = new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle));
-      const target = new THREE.Vector3(spot.x, 2, spot.z);
-      const pos = target.clone().add(dir.multiplyScalar(22)).add(new THREE.Vector3(0, 21, 0));
+    focus(ids) {
+      const ts = ids.map((id) => objs.get(id)?.table).filter((t): t is Table => Boolean(t));
+      if (!ts.length) return;
+      const cx = ts.reduce((a, t) => a + t.x, 0) / ts.length;
+      const cz = ts.reduce((a, t) => a + t.z, 0) / ts.length;
+      const a = THREE.MathUtils.degToRad(ts[0].facing);
+      const target = new THREE.Vector3(cx, 2, cz);
+      const pos = target.clone().add(new THREE.Vector3(Math.sin(a), 0, Math.cos(a)).multiplyScalar(20)).add(new THREE.Vector3(0, 18, 0));
       flyTo(pos, target);
     },
     resetView() {
@@ -621,14 +649,14 @@ export function createHallScene(
       renderer.setAnimationLoop(null);
       ro.disconnect();
       io.disconnect();
-      renderer.domElement.removeEventListener("pointerdown", onDown);
-      renderer.domElement.removeEventListener("pointerup", onUp);
-      renderer.domElement.removeEventListener("pointermove", onMove);
-      renderer.domElement.removeEventListener("pointerleave", onLeave);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
       controls.dispose();
-      disposeGroup(scene);
+      disposeTree(scene);
       renderer.dispose();
-      renderer.domElement.remove();
+      el.remove();
     },
   };
 }
