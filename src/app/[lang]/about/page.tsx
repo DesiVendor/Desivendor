@@ -1,7 +1,18 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import { pick } from "@/i18n/config";
 import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
 import { href, pageMetadata } from "@/lib/site-helpers";
 import { ButtonLink, Crescent, PageHeader, Section } from "@/components/ui/primitives";
+
+const STORY_PHOTO = {
+  src: "/events/eid-mela-2024/bazaar-floor.jpg",
+  alt: {
+    en: "Two women smiling beside a jewellery stall at the Eid Mela",
+    fr: "Deux femmes souriantes près d’un kiosque de bijoux à la Mela de l’Aïd",
+  },
+  caption: { en: "Eid Mela, April 2024", fr: "Mela de l’Aïd, avril 2024" },
+};
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -18,13 +29,30 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       <PageHeader title={t.about.title} intro={t.about.intro} />
 
       <Section aria-labelledby="story">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <h2 id="story" className="text-4xl text-night sm:text-5xl">
-            {t.about.storyTitle}
-          </h2>
-          <div className="prose-desi text-ink/90">
-            <p>{t.about.story}</p>
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
+          <div>
+            <h2 id="story" className="text-4xl text-night sm:text-5xl">
+              {t.about.storyTitle}
+            </h2>
+            <div className="prose-desi mt-6 text-ink/90">
+              <p>{t.about.story}</p>
+            </div>
           </div>
+          <figure className="mx-auto w-full max-w-md">
+            <div className="relative">
+              <div className="arch absolute -inset-2 bg-marigold" aria-hidden="true" />
+              <div className="arch relative aspect-[4/5] overflow-hidden bg-mist">
+                <Image
+                  src={STORY_PHOTO.src}
+                  alt={pick(STORY_PHOTO.alt, locale)}
+                  fill
+                  sizes="(min-width: 1024px) 28rem, 90vw"
+                  className="object-cover object-[50%_35%]"
+                />
+              </div>
+            </div>
+            <figcaption className="mt-4 text-center text-sm text-muted">{pick(STORY_PHOTO.caption, locale)}</figcaption>
+          </figure>
         </div>
       </Section>
 

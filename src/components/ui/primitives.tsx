@@ -32,7 +32,7 @@ export function Section({ tone = "light", className, children, ...props }: Secti
 type ButtonVariant = "primary" | "secondary" | "ghost-light";
 
 const buttonStyles: Record<ButtonVariant, string> = {
-  primary: "bg-marigold text-midnight hover:bg-[#f0b43a]",
+  primary: "bg-marigold text-midnight hover:bg-marigold-hover active:bg-marigold-press",
   secondary: "bg-night text-white hover:bg-midnight",
   "ghost-light": "border border-white/40 text-white hover:bg-white/10",
 };

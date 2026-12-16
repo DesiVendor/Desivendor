@@ -49,7 +49,7 @@ export function PhotoGallery({ photos, labels }: { photos: GalleryPhoto[]; label
             <button
               type="button"
               onClick={() => open(i)}
-              className="group block aspect-square w-full overflow-hidden rounded-xl bg-mist"
+              className="block aspect-square w-full overflow-hidden rounded-xl bg-mist ring-0 ring-marigold transition-[box-shadow] hover:ring-4"
             >
               <Image
                 src={p.src}
@@ -57,7 +57,7 @@ export function PhotoGallery({ photos, labels }: { photos: GalleryPhoto[]; label
                 width={p.width}
                 height={p.height}
                 sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                className="h-full w-full object-cover"
               />
               <span className="sr-only">{labels.open}</span>
             </button>

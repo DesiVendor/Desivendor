@@ -38,6 +38,7 @@ const en = {
     followInstagram: "Follow us on Instagram",
     joinFacebook: "Join our Facebook group",
     backToEvents: "Back to all events",
+    timeRange: "{from} to {to}",
     admission: "Admission",
     freeEntry: "Free entry",
     whatsapp: "Chat on WhatsApp",
@@ -364,6 +365,7 @@ const en = {
     formBooth: "Your booth",
     formChange: "Change",
     formNoSpot: "no spot chosen",
+    range: "{min} to {max}",
     planTitle: "Floor plan of the hall",
   },
   privacy: {

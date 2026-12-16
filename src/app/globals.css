@@ -1,3 +1,9 @@
+/* Hallmark · checked: 2026-12-16 · genre: editorial (inferred: community events and family audience)
+ * floor: 0 FAIL · fixed: 71 FAIL, 18 REFLEX (7a, 19, 26a, 26b, 29, 33, 34, 39b, 40, 48, 49b, 54, 63, 11)
+ * structural, printed for the owner: 44c (About hero is short), 58 (word count on About and the "What we organize" list), 77 (Our mission, registration form width)
+ * waive 49b: event card titles are headings and may wrap on a 320px phone
+ * nav: wordmark, inline links, language switch and one action (kept) · footer: four columns on the night sky (kept)
+ * built: the project · redesign: polish · v2.0.0 */
 @import "tailwindcss";
 
 /*
@@ -16,6 +22,27 @@
   --color-ink: #1a1f33;
   --color-muted: #535a73;
   --color-line: #dadde9;
+  /* Paper is tinted a breath toward the navy, never pure white */
+  --color-paper: #fbfbfd;
+  --color-white: #fbfbfd;
+  /* Form fields and toggles: an edge at 3:1 or better against the paper */
+  --color-field: #848aa1;
+  /* Focus ring: navy on light bands, soft marigold on dark ones */
+  --color-focus: #16224a;
+  --color-focus-on-dark: #f6dfa4;
+  --color-marigold-hover: #f0b43a;
+  --color-marigold-press: #cc8f12;
+  --color-whatsapp: #1f8f4e;
+  --color-stage: #eef0f6;
+  --color-star: #fbfbfd;
+  --color-scrim: #0d1530;
+  --color-tile-nofit: #c8ccd8;
+  --color-tile-taken: #8c93a8;
+  --color-hall-floor: #ebe6dc;
+  --color-kids: #f9d5e5;
+
+  --shadow-card: 0 12px 32px -16px color-mix(in oklab, var(--color-night) 35%, transparent);
+  --shadow-float: 0 8px 28px -8px color-mix(in oklab, var(--color-midnight) 45%, transparent);
 
   --font-display: var(--font-rozha), "Georgia", serif;
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
@@ -27,6 +54,7 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -43,7 +71,8 @@ html {
 }
 
 body {
-  background: #ffffff;
+  overflow-x: clip;
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-feature-settings: "kern", "liga";
@@ -57,6 +86,8 @@ h3 {
   font-weight: 400;
   letter-spacing: -0.005em;
   text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 p {
@@ -66,13 +97,20 @@ p {
 
 /* One visible, consistent focus ring everywhere */
 :focus-visible {
-  outline: 3px solid var(--color-marigold);
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
   border-radius: 4px;
+  transition: none;
 }
 
 .on-dark :focus-visible {
-  outline-color: var(--color-marigold-soft);
+  outline-color: var(--color-focus-on-dark);
+}
+
+/* Pressed state for buttons and button-like links */
+button:not(:disabled):active,
+a.inline-flex:active {
+  transform: translateY(1px);
 }
 
 /* Long-form text */
@@ -94,13 +132,13 @@ p {
 .night-sky {
   background-color: var(--color-night);
   background-image:
-    radial-gradient(1.5px 1.5px at 12% 18%, rgb(255 255 255 / 0.55) 50%, transparent 51%),
-    radial-gradient(1px 1px at 28% 62%, rgb(255 255 255 / 0.4) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 47% 30%, rgb(255 255 255 / 0.35) 50%, transparent 51%),
-    radial-gradient(1px 1px at 66% 12%, rgb(255 255 255 / 0.5) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 82% 48%, rgb(255 255 255 / 0.4) 50%, transparent 51%),
-    radial-gradient(1px 1px at 92% 82%, rgb(255 255 255 / 0.35) 50%, transparent 51%),
-    radial-gradient(1px 1px at 8% 88%, rgb(255 255 255 / 0.3) 50%, transparent 51%);
+    radial-gradient(1.5px 1.5px at 12% 18%, color-mix(in oklab, var(--color-star) 55%, transparent) 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 62%, color-mix(in oklab, var(--color-star) 40%, transparent) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 47% 30%, color-mix(in oklab, var(--color-star) 35%, transparent) 50%, transparent 51%),
+    radial-gradient(1px 1px at 66% 12%, color-mix(in oklab, var(--color-star) 50%, transparent) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 82% 48%, color-mix(in oklab, var(--color-star) 40%, transparent) 50%, transparent 51%),
+    radial-gradient(1px 1px at 92% 82%, color-mix(in oklab, var(--color-star) 35%, transparent) 50%, transparent 51%),
+    radial-gradient(1px 1px at 8% 88%, color-mix(in oklab, var(--color-star) 30%, transparent) 50%, transparent 51%);
 }
 
 /* Lantern sway: the single orchestrated motion on the home page */
@@ -148,5 +186,24 @@ p {
     flex-wrap: wrap;
     justify-content: center;
     row-gap: 1.5rem;
+  }
+}
+
+/* Dark scrim over the hero photo so the headline reads */
+.hero-scrim {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--color-scrim) 95%, transparent) 0%,
+    color-mix(in oklab, var(--color-scrim) 85%, transparent) 45%,
+    color-mix(in oklab, var(--color-scrim) 35%, transparent) 100%
+  );
+}
+@media (max-width: 1023px) {
+  .hero-scrim {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-scrim) 75%, transparent) 0%,
+      color-mix(in oklab, var(--color-scrim) 92%, transparent) 60%
+    );
   }
 }

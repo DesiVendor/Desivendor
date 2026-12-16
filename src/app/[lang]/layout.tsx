@@ -50,8 +50,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   ];
 
   return (
-    <html lang={localeTags[locale]} className={`${rozha.variable} ${figtree.variable}`}>
-      <body className="flex min-h-dvh flex-col antialiased">
+    <html lang={localeTags[locale]} className={`${rozha.variable} ${figtree.variable} overflow-x-clip`}>
+      <body className="flex min-h-dvh flex-col overflow-x-clip antialiased">
         <a
           href="#main"
           className="sr-only z-50 rounded-full bg-marigold px-5 py-3 font-semibold text-midnight focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -74,9 +74,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <a
           href={site.whatsapp}
           rel="noopener"
-          className="fixed bottom-5 right-5 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-4 font-semibold text-night shadow-[0_8px_28px_-8px_rgb(13_21_48/0.45)] ring-1 ring-line transition-transform hover:-translate-y-0.5 sm:px-5"
+          className="fixed bottom-5 right-5 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-4 font-semibold text-night shadow-float ring-1 ring-line transition-transform hover:-translate-y-0.5 sm:px-5"
         >
-          <WhatsAppIcon className="h-6 w-6 text-[#1f8f4e]" />
+          <WhatsAppIcon className="h-6 w-6 text-whatsapp" />
           <span className="max-sm:sr-only">{t.common.whatsapp}</span>
         </a>
         <JsonLd data={organizationJsonLd(locale)} />

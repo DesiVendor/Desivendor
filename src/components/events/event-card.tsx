@@ -1,9 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { pick, type Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/get-dictionary";
 import type { DesiEvent } from "@/content/types";
-import { dateParts, href } from "@/lib/site-helpers";
+import { dateParts, formatEventDate, href } from "@/lib/site-helpers";
 import { Crescent, cx } from "@/components/ui/primitives";
 import { PinIcon } from "@/components/ui/icons";
 
@@ -72,22 +71,23 @@ export function EventCard({
   locale: Locale;
   tone: "upcoming" | "past";
 }) {
-  const t = getDictionary(locale);
   const title = pick(event.title, locale);
   return (
     <article className="group relative flex flex-col">
       <EventArch event={event} locale={locale} tone={tone} />
       <div className="mt-5 flex flex-1 flex-col">
-        <p className={cx("text-sm font-semibold", tone === "upcoming" ? "text-rani" : "text-muted")}>
-          {t.eventTypes[event.type]}
-        </p>
-        <h3 className="mt-1 text-2xl leading-snug text-night">
+        <h3 className="text-2xl leading-snug text-night">
           <Link href={href(locale, `/events/${event.slug}`)} className="after:absolute after:inset-0 group-hover:underline">
             {title}
           </Link>
         </h3>
+        {event.date && (
+          <time dateTime={event.date} className={cx("mt-2 block font-semibold", tone === "upcoming" ? "text-rani" : "text-muted")}>
+            {formatEventDate(event.date, locale)}
+          </time>
+        )}
         {event.venue && (
-          <p className="mt-2 inline-flex items-start gap-2 text-muted">
+          <p className="mt-1 inline-flex items-start gap-2 text-muted">
             <PinIcon className="mt-0.5 h-5 w-5 shrink-0" />
             {event.venue.name}
           </p>

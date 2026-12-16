@@ -39,13 +39,13 @@ export function FloorPlanSvg({ plan, selectedId, fitIds, takenIds, onPick, label
         width={plan.width}
         height={plan.depth}
         rx={0.6}
-        fill="#ebe6dc"
-        stroke="#16224a"
+        fill="var(--color-hall-floor)"
+        stroke="var(--color-night)"
         strokeWidth={0.5}
       />
       {/* Entrance gap */}
-      <rect x={door.x - door.width / 2} y={plan.depth / 2 - 0.4} width={door.width} height={0.8} fill="#ebe6dc" />
-      <text x={door.x} y={plan.depth / 2 + 2.6} textAnchor="middle" fontSize={1.6} fontWeight={600} fill="#16224a">
+      <rect x={door.x - door.width / 2} y={plan.depth / 2 - 0.4} width={door.width} height={0.8} fill="var(--color-hall-floor)" />
+      <text x={door.x} y={plan.depth / 2 + 2.6} textAnchor="middle" fontSize={1.6} fontWeight={600} fill="var(--color-night)">
         {labels.entrance}
       </text>
 
@@ -58,14 +58,14 @@ export function FloorPlanSvg({ plan, selectedId, fitIds, takenIds, onPick, label
             width={z.width}
             height={z.depth}
             rx={0.6}
-            fill={z.kind === "food" ? "#f6dfa4" : z.kind === "kids" ? "#f9d5e5" : "#16224a"}
+            fill={z.kind === "food" ? "var(--color-marigold-soft)" : z.kind === "kids" ? "var(--color-kids)" : "var(--color-night)"}
           />
           <text
             x={z.x}
             y={z.kind === "welcome" ? z.z - z.depth / 2 - 0.8 : z.z + 0.5}
             textAnchor="middle"
             fontSize={1.3}
-            fill="#16224a"
+            fill="var(--color-night)"
           >
             {labels.zones[z.id] ?? z.id}
           </text>
@@ -77,7 +77,7 @@ export function FloorPlanSvg({ plan, selectedId, fitIds, takenIds, onPick, label
         const selected = spot.id === selectedId;
         const taken = takenIds.has(spot.id);
         const fit = fitIds.has(spot.id);
-        const fill = selected ? "#e3a21a" : taken ? "#8c93a8" : fit ? "#ffffff" : "#c8ccd8";
+        const fill = selected ? "var(--color-marigold)" : taken ? "var(--color-tile-taken)" : fit ? "var(--color-paper)" : "var(--color-tile-nofit)";
         const rotate = spot.corner ? 0 : -spot.facing;
         return (
           <g
@@ -89,7 +89,7 @@ export function FloorPlanSvg({ plan, selectedId, fitIds, takenIds, onPick, label
             aria-label={labels.spotLabel(spot)}
             onClick={() => onPick(spot.id)}
             onKeyDown={(e) => onKey(e, spot.id)}
-            className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-[#e3a21a] [&:focus-visible>rect]:[stroke-width:0.7]"
+            className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-focus [&:focus-visible>rect]:[stroke-width:0.8]"
           >
             <rect
               x={spot.x - spot.width / 2}
@@ -98,7 +98,7 @@ export function FloorPlanSvg({ plan, selectedId, fitIds, takenIds, onPick, label
               height={spot.depth}
               rx={0.4}
               fill={fill}
-              stroke="#16224a"
+              stroke="var(--color-night)"
               strokeWidth={selected ? 0.5 : 0.25}
               transform={`rotate(${rotate} ${spot.x} ${spot.z})`}
             />
@@ -108,7 +108,7 @@ export function FloorPlanSvg({ plan, selectedId, fitIds, takenIds, onPick, label
               textAnchor="middle"
               fontSize={1.8}
               fontWeight={700}
-              fill={selected ? "#0d1530" : fit && !taken ? "#16224a" : "#535a73"}
+              fill={selected ? "var(--color-midnight)" : fit && !taken ? "var(--color-night)" : "var(--color-muted)"}
               pointerEvents="none"
             >
               {spot.id}

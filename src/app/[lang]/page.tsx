@@ -60,11 +60,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(13_21_48/0.95)_0%,rgb(13_21_48/0.85)_45%,rgb(13_21_48/0.35)_100%)] max-lg:bg-[linear-gradient(180deg,rgb(13_21_48/0.75)_0%,rgb(13_21_48/0.92)_60%)]"
+          className="absolute inset-0 -z-10 hero-scrim"
         />
-        <Container className="flex min-h-[min(88vh,52rem)] flex-col justify-center py-20 lg:py-28">
+        <Container className="flex min-h-[min(calc(100svh-4.5rem),50rem)] flex-col justify-center py-14 lg:py-16">
           <div className="max-w-2xl">
-            <h1 className="text-[2.7rem] leading-[1.06] sm:text-6xl lg:text-[4.5rem]">{t.home.heroTitle}</h1>
+            <h1 className="text-[2.6rem] leading-[1.06] sm:text-6xl lg:text-[4rem]">{t.home.heroTitle}</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85 sm:text-xl">{t.home.heroBody}</p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <ButtonLink href={href(locale, "/vendors/register")}>{t.home.heroVendorCta}</ButtonLink>
@@ -77,7 +77,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           {next && (
             <Link
               href={href(locale, `/events/${next.slug}`)}
-              className="lantern-in group mt-14 flex max-w-2xl flex-col gap-4 rounded-[var(--radius-card)] border border-white/15 bg-white/10 p-5 backdrop-blur-md transition-colors hover:bg-white/15 sm:flex-row sm:items-center sm:gap-6"
+              className="lantern-in group mt-10 flex max-w-2xl flex-col gap-4 rounded-[var(--radius-card)] border border-white/15 bg-midnight p-5 shadow-float transition-colors hover:border-marigold sm:flex-row sm:items-center sm:gap-6"
             >
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-marigold text-midnight">
                 <Crescent className="h-8 w-8" />
@@ -119,7 +119,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             <li key={p.href}>
               <Link
                 href={p.href}
-                className="group flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-white p-7 transition-[border-color,box-shadow] hover:border-night hover:shadow-[0_12px_32px_-16px_rgb(22_34_74/0.35)]"
+                className="group flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-white p-7 transition-[border-color,box-shadow] hover:border-night hover:shadow-card"
               >
                 <span className="flex items-start justify-between gap-4">
                   <h3 className="text-3xl text-night">{p.title}</h3>
@@ -145,7 +145,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               </h2>
               <Link
                 href={href(locale, "/vendors")}
-                className="font-semibold text-night underline decoration-marigold decoration-2 underline-offset-[6px]"
+                className="whitespace-nowrap font-semibold text-night underline decoration-marigold decoration-2 underline-offset-[6px]"
               >
                 {t.home.vendorLogosCta}
               </Link>
@@ -187,7 +187,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </h2>
             <Link
               href={href(locale, "/events#past")}
-              className="font-semibold text-night underline decoration-marigold decoration-2 underline-offset-[6px]"
+              className="whitespace-nowrap font-semibold text-night underline decoration-marigold decoration-2 underline-offset-[6px]"
             >
               {t.common.allEvents}
             </Link>
@@ -214,7 +214,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </div>
             <Link
               href={href(locale, "/gallery")}
-              className="font-semibold text-night underline decoration-marigold decoration-2 underline-offset-[6px]"
+              className="whitespace-nowrap font-semibold text-night underline decoration-marigold decoration-2 underline-offset-[6px]"
             >
               {t.common.seeGallery}
             </Link>

@@ -55,7 +55,7 @@ export function SiteHeader({ logo, homeHref, items, cta, labels, switchLocale }:
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+    <header className="sticky top-0 z-40 border-b border-line bg-paper">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link href={homeHref} className="shrink-0 rounded-md" aria-label="Desi Vendors">
           {logo}
@@ -84,7 +84,7 @@ export function SiteHeader({ logo, homeHref, items, cta, labels, switchLocale }:
           {languageLink}
           <Link
             href={cta.href}
-            className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-marigold px-5 font-semibold text-midnight transition-colors hover:bg-[#f0b43a]"
+            className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-marigold px-5 font-semibold text-midnight transition-colors hover:bg-marigold-hover active:bg-marigold-press"
           >
             {cta.label}
           </Link>
