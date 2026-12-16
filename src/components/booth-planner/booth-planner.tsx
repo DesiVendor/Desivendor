@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Localized } from "@/i18n/config";
-import type { BoothType, BoothTypeId, FloorPlan, Table } from "@/content/floor-plans/types";
+import type { BoothArea, BoothType, BoothTypeId, FloorPlan, Table } from "@/content/floor-plans/types";
 import { cornerOf, formatCad } from "@/content/floor-plans/booth-types";
 import { cx } from "@/components/ui/primitives";
 import { fill } from "@/lib/fill";
@@ -66,11 +66,16 @@ export type PlannerLabels = {
   planTitle: string;
   tagline: string;
   and: string;
+  areaLabel: string;
+  areaHall: string;
+  areaFood: string;
+  planTitleFood: string;
 };
 
 type Props = {
   locale: "en" | "fr";
-  plan: FloorPlan;
+  /** The main hall, and the food stall room when the venue has one. */
+  plans: { hall: FloorPlan; food?: FloorPlan | null };
   boothTypes: BoothType[];
   bookings: Record<string, string>;
   eventTitle: string;
@@ -104,7 +109,7 @@ function sideBySide(a: Table, b: Table) {
   return across < 1 && along <= (a.width + b.width) / 2 + 1.5;
 }
 
-export function BoothPlanner({ locale, plan, boothTypes, bookings, eventTitle, labels, initial, onReserve, onSkip }: Props) {
+export function BoothPlanner({ locale, plans, boothTypes: allTypes, bookings, eventTitle, labels, initial, onReserve, onSkip }: Props) {
   const [typeId, setTypeId] = useState<BoothTypeId>(initial?.type ?? "single");
   const [picked, setPicked] = useState<string[]>(initial?.tables ?? []);
   const [chosenView, setView] = useState<"3d" | "plan">("3d");
@@ -116,7 +121,17 @@ export function BoothPlanner({ locale, plan, boothTypes, bookings, eventTitle, l
   const [announce, setAnnounce] = useState("");
   const ids = { step2: useId(), msg: useId() };
 
+  const boothTypes = useMemo(() => allTypes.filter((b) => b.area === "hall" || plans.food), [allTypes, plans.food]);
   const type = boothTypes.find((b) => b.id === typeId) ?? boothTypes[0];
+  const area: BoothArea = type.area;
+  const plan = (area === "food" && plans.food) || plans.hall;
+  const areas: BoothArea[] = plans.food ? ["hall", "food"] : ["hall"];
+  const switchArea = (a: BoothArea) => {
+    if (a === area) return;
+    const first = boothTypes.find((b) => b.area === a);
+    if (first) setTypeId(first.id);
+    setMessage("");
+  };
   const tableById = useMemo(() => new Map(plan.tables.map((t) => [t.id, t])), [plan.tables]);
   const isBooked = useCallback((id: string) => Boolean(bookings[id]), [bookings]);
 
@@ -229,9 +244,10 @@ export function BoothPlanner({ locale, plan, boothTypes, bookings, eventTitle, l
     bookings[t.id] ? fill(labels.hoverBooked, { id: t.id, vendor: bookings[t.id] }) : fill(labels.hoverAvailable, { id: t.id });
 
   const apart =
-    typeId === "double" && selection.length === 2 && !sideBySide(tableById.get(selection[0])!, tableById.get(selection[1])!);
+    type.tables === 2 &&
+    typeId !== "corner" && selection.length === 2 && !sideBySide(tableById.get(selection[0])!, tableById.get(selection[1])!);
 
-  const stepHint = typeId === "single" ? labels.step2Single : typeId === "double" ? labels.step2Double : labels.step2Corner;
+  const stepHint = typeId === "corner" ? labels.step2Corner : type.tables === 1 ? labels.step2Single : labels.step2Double;
   const options =
     typeId === "corner"
       ? openCorners.map((c) => ({ key: c.id, ids: c.tables as string[], label: fill(labels.cornerOption, { a: c.tables[0], b: c.tables[1] }) }))
@@ -246,27 +262,46 @@ export function BoothPlanner({ locale, plan, boothTypes, bookings, eventTitle, l
       {/* Viewer */}
       <div className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {webgl ? (
-            <div role="radiogroup" aria-label={labels.viewLabel} className="inline-flex rounded-full border border-field bg-mist p-1">
-              {(["3d", "plan"] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  role="radio"
-                  aria-checked={view === v}
-                  onClick={() => setView(v)}
-                  className={cx(
-                    "min-h-11 rounded-full px-4 text-sm font-semibold transition-colors",
-                    view === v ? "bg-night text-white" : "text-night hover:bg-white",
-                  )}
-                >
-                  {v === "3d" ? labels.view3d : labels.viewPlan}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <span />
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {areas.length > 1 && (
+              <div role="radiogroup" aria-label={labels.areaLabel} className="inline-flex rounded-full border border-field bg-mist p-1">
+                {areas.map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    role="radio"
+                    aria-checked={area === a}
+                    onClick={() => switchArea(a)}
+                    className={cx(
+                      "min-h-11 rounded-full px-4 text-sm font-semibold transition-colors",
+                      area === a ? "bg-marigold text-midnight" : "text-night hover:bg-white",
+                    )}
+                  >
+                    {a === "hall" ? labels.areaHall : labels.areaFood}
+                  </button>
+                ))}
+              </div>
+            )}
+            {webgl ? (
+              <div role="radiogroup" aria-label={labels.viewLabel} className="inline-flex rounded-full border border-field bg-mist p-1">
+                {(["3d", "plan"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    role="radio"
+                    aria-checked={view === v}
+                    onClick={() => setView(v)}
+                    className={cx(
+                      "min-h-11 rounded-full px-4 text-sm font-semibold transition-colors",
+                      view === v ? "bg-night text-white" : "text-night hover:bg-white",
+                    )}
+                  >
+                    {v === "3d" ? labels.view3d : labels.viewPlan}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
           {view === "3d" && sceneReady && (
             <button
               type="button"
@@ -297,7 +332,7 @@ export function BoothPlanner({ locale, plan, boothTypes, bookings, eventTitle, l
                 pickable={pickable}
                 bookings={bookings}
                 onPick={choose}
-                labels={{ title: labels.planTitle, entrance: labels.entrance, stage: labels.stage, tableLabel }}
+                labels={{ title: area === "food" ? labels.planTitleFood : labels.planTitle, entrance: labels.entrance, stage: labels.stage, tableLabel }}
               />
             </div>
           )}

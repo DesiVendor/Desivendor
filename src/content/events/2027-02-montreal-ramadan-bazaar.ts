@@ -42,12 +42,25 @@ const event: DesiEvent = {
     address: "1900 Route Transcanadienne",
     city: "Dorval, QC H9P 2N4",
   },
+  cover: {
+    src: "/events/montreal-ramadan-bazaar-2027/poster-arch.jpg",
+    alt: {
+      en: "Poster: Pre-Ramadan Edition, Montreal Ramadan Bazaar, Saturday 6 February 2027 at Hampton Inn Dorval, free entry",
+      fr: "Affiche : édition pré-Ramadan du Bazar du Ramadan de Montréal, samedi 6 février 2027 au Hampton Inn Dorval, entrée gratuite",
+    },
+  },
   registrationOpen: true,
   floorPlan: "hampton-dorval",
+  foodPlan: "hampton-food",
   // Booked tables for 6 February, from the organizers' floor plan.
   // Booked vendors who also have a logo on the site, shown under "Vendors at this event"
   vendors: ["amaken", "handi", "kreative-kids", "santokh-jewels", "sj-boutique", "spectra-perfumes"],
   bookings: {
+    // Food stall room
+    "37": "Naaz KK Foods",
+    "38": "Naaz KK Foods",
+    "42": "Dil Se Baked",
+    // Main hall and front room
     "1": "SG TV",
     "2": "Kreative Kids",
     "6": "Handi Madala",

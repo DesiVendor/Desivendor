@@ -240,7 +240,9 @@ export function createHallScene(
   scene.background = new THREE.Color(0xeef0f6);
 
   const camera = new THREE.PerspectiveCamera(38, 1, 1, 600);
-  const HOME = { pos: new THREE.Vector3(0, 66, 66), target: new THREE.Vector3(0, 0, 2) };
+  // Camera distance scales with the room, so a small room fills the view as well as the main hall.
+  const zoom = Math.max(plan.width / 66.8, (plan.depth * 1.45) / 66.8, 0.45);
+  const HOME = { pos: new THREE.Vector3(0, 66 * zoom, 66 * zoom), target: new THREE.Vector3(0, 0, 2 * zoom) };
   camera.position.copy(HOME.pos);
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -337,7 +339,8 @@ export function createHallScene(
       ctx.font = "600 64px system-ui, sans-serif";
       ctx.fillText(`Desi Vendors. ${labels.tagline}`, 420, 300);
     });
-    const banner = plane(30, 30 * (384 / 2048), tex);
+    const bw = Math.min(30, plan.width * 0.75);
+    const banner = plane(bw, bw * (384 / 2048), tex);
     banner.position.set(0, 7.4, -D / 2 + 0.3);
     scene.add(banner);
   }

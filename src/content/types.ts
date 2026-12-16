@@ -68,9 +68,11 @@ export type DesiEvent = {
   /** Show this event in the vendor registration dropdown. Defaults to true for upcoming events. */
   registrationOpen?: boolean;
   /** Show the 3D booth planner for this venue on the event page. */
-  floorPlan?: "hampton-dorval";
+  floorPlan?: "hampton-dorval" | "hampton-dorval-feb20";
+  /** The separate food stall room, if the venue has one. Shown in the planner next to the main hall. */
+  foodPlan?: "hampton-food";
   /**
-   * Tables already booked, by table number, with the vendor's name shown on the plan,
+   * Tables already booked, in the main hall and the food stall room, by table number, with the vendor's name shown on the plan,
    * e.g. { "13": "TF Styles", "15": "Royal Virsa Edit", "16": "Royal Virsa Edit" }.
    * Any table not listed shows as available.
    */

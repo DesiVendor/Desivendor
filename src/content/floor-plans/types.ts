@@ -5,10 +5,14 @@ import type { Localized } from "@/i18n/config";
  * x runs left → right and z runs back → front, as on the printed plan.
  */
 
-export type BoothTypeId = "single" | "double" | "corner";
+export type BoothTypeId = "single" | "double" | "corner" | "food" | "food-double";
+
+/** Which room a booth type is sold in. */
+export type BoothArea = "hall" | "food";
 
 export type BoothType = {
   id: BoothTypeId;
+  area: BoothArea;
   name: Localized;
   blurb: Localized;
   /** How many tables the vendor picks on the plan. */

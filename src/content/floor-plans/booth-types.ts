@@ -3,6 +3,7 @@ import type { BoothType, BoothTypeId, CornerBooth, FloorPlan } from "./types";
 export const boothTypes: BoothType[] = [
   {
     id: "single",
+    area: "hall",
     name: { en: "One table", fr: "Une table" },
     blurb: {
       en: "One table for your products, with space behind it for you and a banner.",
@@ -13,6 +14,7 @@ export const boothTypes: BoothType[] = [
   },
   {
     id: "double",
+    area: "hall",
     name: { en: "Two tables", fr: "Deux tables" },
     blurb: {
       en: "Two tables for clothing racks, food or larger displays. Pick two that sit side by side.",
@@ -23,6 +25,7 @@ export const boothTypes: BoothType[] = [
   },
   {
     id: "corner",
+    area: "hall",
     name: { en: "Corner booth", fr: "Kiosque de coin" },
     blurb: {
       en: "Two tables set in an L, open on two sides.",
@@ -30,6 +33,28 @@ export const boothTypes: BoothType[] = [
     },
     tables: 2,
     priceCad: 300,
+  },
+  {
+    id: "food",
+    area: "food",
+    name: { en: "Food stall", fr: "Kiosque de nourriture" },
+    blurb: {
+      en: "One table in the food stall room, for hot food, snacks and desserts.",
+      fr: "Une table dans la salle des kiosques de nourriture, pour plats chauds, collations et desserts.",
+    },
+    tables: 1,
+    priceCad: 300,
+  },
+  {
+    id: "food-double",
+    area: "food",
+    name: { en: "Two food tables", fr: "Deux tables de nourriture" },
+    blurb: {
+      en: "Two tables side by side in the food stall room, at $300 each.",
+      fr: "Deux tables côte à côte dans la salle des kiosques de nourriture, à 300 $ chacune.",
+    },
+    tables: 2,
+    priceCad: 600,
   },
 ];
 

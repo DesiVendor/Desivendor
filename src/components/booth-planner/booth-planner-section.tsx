@@ -12,6 +12,8 @@ type Props = {
   locale: "en" | "fr";
   eventSlug: string;
   plan: FloorPlan | null;
+  /** The food stall room, when the venue has one. */
+  foodPlan?: FloorPlan | null;
   boothTypes: BoothType[];
   bookings: Record<string, string>;
   eventTitle: string;
@@ -29,6 +31,7 @@ export function BoothPlannerSection({
   locale,
   eventSlug,
   plan,
+  foodPlan,
   boothTypes,
   bookings,
   eventTitle,
@@ -84,7 +87,7 @@ export function BoothPlannerSection({
             <div className="mt-10">
               <BoothPlanner
                 locale={locale}
-                plan={plan}
+                plans={{ hall: plan, food: foodPlan }}
                 boothTypes={boothTypes}
                 bookings={bookings}
                 eventTitle={eventTitle}
