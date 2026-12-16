@@ -14,6 +14,7 @@ import { SponsorWall, VendorList } from "@/components/sections/community-lists";
 import { PhotoGallery } from "@/components/sections/photo-gallery";
 import { CalendarIcon, PinIcon, TicketIcon } from "@/components/ui/icons";
 import { BoothPlannerSection } from "@/components/booth-planner/booth-planner-section";
+import { VideoEmbed } from "@/components/ui/video-embed";
 import { EventSwitcher } from "@/components/events/event-switcher";
 import { fill } from "@/lib/fill";
 import { boothTypes } from "@/content/floor-plans/booth-types";
@@ -203,7 +204,25 @@ export default async function EventPage({ params }: Props) {
         </Section>
       ) : null}
 
-      {status === "past" && (
+      {event.video && (
+        <Section aria-labelledby="event-video">
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div>
+              <h2 id="event-video" className="text-4xl text-night">
+                {t.events.videoTitle}
+              </h2>
+              <p className="mt-4 text-lg leading-relaxed text-ink/85">{t.events.videoBody}</p>
+            </div>
+            <VideoEmbed
+              youtubeId={event.video.youtubeId}
+              title={event.video.title}
+              playLabel={fill(t.common.playVideo, { title: event.video.title })}
+            />
+          </div>
+        </Section>
+      )}
+
+      {status === "past" && (event.photos?.length || !event.video) && (
         <Section tone="mist" aria-labelledby="photos">
           <h2 id="photos" className="text-4xl text-night">
             {t.events.galleryTitle}

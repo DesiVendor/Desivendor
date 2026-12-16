@@ -9,6 +9,7 @@ const event: DesiEvent = {
     en: "Families shopped for the holy month with local vendors: clothing, jewellery, décor, gifts and food.",
     fr: "Les familles ont magasiné pour le mois sacré auprès d’exposants d’ici : vêtements, bijoux, décorations, cadeaux et cuisine.",
   },
+  video: { youtubeId: "rcw0LBLzH6w", title: "Montreal Ramadan Bazaar 2025 Vendor highlights" },
   // photos: add web-sized copies to /public/events/montreal-ramadan-bazaar-2025/ and list them here
 };
 

@@ -15,14 +15,15 @@ export function VendorList({ vendors, locale }: { vendors: Vendor[]; locale: Loc
             <Image
               src={v.logo.src}
               alt=""
-              width={64}
-              height={64}
-              className="h-16 w-16 shrink-0 rounded-full object-cover"
+              width={80}
+              height={80}
+              sizes="80px"
+              className="h-20 w-20 shrink-0 object-contain"
             />
           ) : (
             <span
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-marigold-soft font-display text-2xl text-night"
+              className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-marigold-soft font-display text-2xl text-night"
             >
               {v.name.charAt(0)}
             </span>

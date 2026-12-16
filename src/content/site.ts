@@ -21,6 +21,11 @@ export const site = {
     instagramHandle: "@desivendors",
     facebookGroup: "https://www.facebook.com/groups/desivendors/",
   },
+  /** The highlight video on the home and vendors pages (YouTube id from the link). */
+  highlightVideo: {
+    youtubeId: "rcw0LBLzH6w",
+    title: "Montreal Ramadan Bazaar 2025 Vendor highlights",
+  },
   /** Community numbers shown on the home page. Update them now and then. */
   stats: {
     instagramFollowers: 1900,

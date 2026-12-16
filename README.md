@@ -38,7 +38,13 @@ Events move from "Upcoming" to "Past" on their own the day after they happen. Up
 3. For a poster, add `poster` the same way.
 
 **Event photos from Google Drive**
-Drive photos are resized to about 1125×2000 and saved to `public/events/<event-slug>/` before being listed in the event file. Use `cover` to choose the photo shown in the arch. Photos that don't belong to one event go in `public/moments/` and `src/content/moments.ts`.
+Drive photos are resized to about 1125×2000 and saved to `public/events/<event-slug>/` before being listed in the event file. Use `cover` to choose the photo shown in the arch. Photos that don't belong to one event go in `public/moments/` and `src/content/moments.ts`. Drive files over 10 MB (the camera originals in the Feb 2025 Ramadan bazaar and Chand Raat 2025 folders) can't be pulled automatically; export smaller copies (under 10 MB) to Drive and they can be added the same way.
+
+**Vendor logos**
+Logos from the Drive "vendor logo" folder are squared to 480×480 WebP in `public/vendors/<slug>.webp` and listed in `src/content/community.ts`. Every vendor with a logo appears in the home page ribbon and on the Vendors page. List vendor slugs on an event (`vendors: [...]`) to show them under "Vendors at this event".
+
+**Video**
+The highlight video's YouTube id is in `src/content/site.ts` (`highlightVideo`) and shows on the home and Vendors pages. An event can have its own with `video: { youtubeId, title }`. Videos load only when someone presses play, from youtube-nocookie.com.
 
 **Vendors, sponsors, testimonials**
 Edit `src/content/community.ts`. Each list has a commented example. Logos go in `public/vendors/` and `public/sponsors/`.

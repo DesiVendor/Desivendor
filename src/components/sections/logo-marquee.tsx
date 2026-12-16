@@ -13,7 +13,7 @@ export function LogoMarquee({ vendors, label }: { vendors: Vendor[]; label: stri
   // Repeat short lists so the ribbon is always wider than the screen.
   const repeats = Math.max(1, Math.ceil(8 / vendors.length));
   const row = Array.from({ length: repeats }, () => vendors).flat();
-  const duration = `${Math.max(20, row.length * 4)}s`;
+  const duration = `${Math.max(20, row.length * 3)}s`;
 
   const renderRow = (hidden: boolean) => (
     <ul className="marquee-track flex shrink-0 items-center gap-6 pr-6" aria-hidden={hidden || undefined}>
@@ -27,8 +27,8 @@ export function LogoMarquee({ vendors, label }: { vendors: Vendor[]; label: stri
             alt={decorative ? "" : v.name}
             width={v.logo.width}
             height={v.logo.height}
-            sizes="160px"
-            className="h-16 w-auto max-w-[9rem] object-contain"
+            sizes="96px"
+            className="h-24 w-24 object-contain"
           />
         ) : (
           <span className="text-center font-display text-xl leading-tight text-night">{v.name}</span>
@@ -37,7 +37,7 @@ export function LogoMarquee({ vendors, label }: { vendors: Vendor[]; label: stri
           <li
             key={`${v.slug}-${i}`}
             aria-hidden={decorative && !hidden ? true : undefined}
-            className="flex h-28 w-52 shrink-0 items-center justify-center rounded-[var(--radius-card)] border border-line bg-white px-5"
+            className={`flex h-32 shrink-0 items-center justify-center rounded-[var(--radius-card)] border border-line bg-white ${v.logo ? "w-32 px-4" : "w-52 px-5"}`}
           >
             {link ? (
               <a href={link} rel="noopener" tabIndex={decorative ? -1 : undefined} className="flex h-full w-full items-center justify-center">
