@@ -99,14 +99,31 @@ const list = (state: FormState, key: string) => {
   return Array.isArray(value) ? value : [];
 };
 
+/** A booth picked with the booth planner on an event page. */
+export type PickedBooth = {
+  type: (typeof boothSizes)[number];
+  width: number;
+  depth: number;
+  spot: string | null;
+  /** e.g. "Two tables · 12 × 6 ft · A2" */
+  summary: string;
+};
+
 export function VendorRegistrationForm({
   locale,
   labels,
   events,
+  defaultEvents = [],
+  booth,
+  boothLabels,
 }: {
   locale: string;
   labels: FormLabels;
   events: EventOption[];
+  /** Events ticked from the start, e.g. the event whose page the form is on. */
+  defaultEvents?: string[];
+  booth?: PickedBooth | null;
+  boothLabels?: { title: string; change: string; changeHref: string };
 }) {
   usePreselectEvent();
   return (
@@ -119,6 +136,20 @@ export function VendorRegistrationForm({
     >
       {(s) => (
         <>
+          {booth && boothLabels && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-marigold bg-marigold-soft/40 px-5 py-4">
+              <p>
+                <span className="block text-sm font-semibold text-marigold-text">{boothLabels.title}</span>
+                <span className="font-display text-xl text-night">{booth.summary}</span>
+              </p>
+              <a href={boothLabels.changeHref} className="font-semibold text-night underline underline-offset-4">
+                {boothLabels.change}
+              </a>
+            </div>
+          )}
+          <input type="hidden" name="boothSpot" value={booth?.spot ?? ""} />
+          <input type="hidden" name="boothWidth" value={booth ? String(booth.width) : ""} />
+          <input type="hidden" name="boothDepth" value={booth ? String(booth.depth) : ""} />
           <div className="grid gap-6 sm:grid-cols-2">
             <TextField name="businessName" label={labels.businessName} labels={labels} required autoComplete="organization" defaultValue={v(s, "businessName")} error={s.errors?.businessName} />
             <TextField name="contactName" label={labels.contactName} labels={labels} required autoComplete="name" defaultValue={v(s, "contactName")} error={s.errors?.contactName} />
@@ -135,13 +166,14 @@ export function VendorRegistrationForm({
               error={s.errors?.category}
             />
             <SelectField
+              key={`booth-${booth?.type ?? ""}`}
               name="boothSize"
               label={labels.boothSize}
               labels={labels}
               required
               placeholder={labels.boothPlaceholder}
               options={boothSizes.map((b) => ({ value: b, label: labels.booths[b] }))}
-              defaultValue={v(s, "boothSize")}
+              defaultValue={booth?.type ?? v(s, "boothSize")}
               error={s.errors?.boothSize}
             />
             <TextField name="website" type="url" label={labels.website} labels={labels} hint={labels.websiteHint} autoComplete="url" inputMode="url" defaultValue={v(s, "website")} error={s.errors?.website} />
@@ -152,7 +184,7 @@ export function VendorRegistrationForm({
             legend={labels.events}
             hint={labels.eventsHint}
             options={events}
-            defaultValue={list(s, "events")}
+            defaultValue={s.values ? list(s, "events") : defaultEvents}
             empty={labels.noEventsOpen}
           />
           <TextField name="message" multiline label={labels.message} labels={labels} defaultValue={v(s, "message")} error={s.errors?.message} />

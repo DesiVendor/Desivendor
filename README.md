@@ -77,3 +77,12 @@ Push this folder to the GitHub repository connected to the Vercel project; Verce
 - Fonts (Rozha One, Figtree) are self-hosted from `src/fonts/`.
 - SEO: per-page titles and descriptions, hreflang alternates, `sitemap.xml`, `robots.txt`, Organization and Event structured data.
 - Accessibility: skip link, landmarks, visible focus, labelled form fields with inline errors, keyboard-friendly menu and photo viewer, reduced-motion support.
+
+## Booth planner (event pages)
+
+Upcoming events with `floorPlan: "hampton-dorval"` show a 3D hall and booth picker above the vendor registration form. Choosing **Reserve this booth** fills in the booth size and spot and scrolls down to the form; the spot and size are saved in Supabase (`preferred_spot`, `booth_width_ft`, `booth_depth_ft`).
+
+- Mark spots as taken: add them to `takenSpots` in the event file, e.g. `takenSpots: ["A1", "C2"]`.
+- Move or resize spots, or change the food and kids zones: `src/content/floor-plans/hampton-dorval.ts` (feet, room centre = 0,0).
+- Booth types and sizes: `src/content/floor-plans/booth-types.ts`.
+- The 3D view (three.js) only loads on event pages that have a planner. Browsers without WebGL get the 2D floor plan.

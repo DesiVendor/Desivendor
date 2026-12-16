@@ -26,6 +26,14 @@ export const vendorSchema = z.object({
   instagram: optionalText(60),
   events: z.array(z.string().max(120)).max(20).default([]),
   message: optionalText(2000),
+  // Filled in by the booth planner on event pages
+  boothSpot: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^[A-Z][0-9]{1,2}$/.test(v), "required")
+    .optional(),
+  boothWidth: z.coerce.number().min(3).max(30).optional().catch(undefined),
+  boothDepth: z.coerce.number().min(3).max(30).optional().catch(undefined),
   consent,
   locale,
 });

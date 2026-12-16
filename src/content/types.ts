@@ -65,6 +65,10 @@ export type DesiEvent = {
   photos?: Photo[];
   /** Show this event in the vendor registration dropdown. Defaults to true for upcoming events. */
   registrationOpen?: boolean;
+  /** Show the 3D booth planner for this venue on the event page. */
+  floorPlan?: "hampton-dorval";
+  /** Spots already given to vendors, e.g. ["A1", "C2"]. Shown as reserved in the planner. */
+  takenSpots?: string[];
   /** Force an event into "past" (useful when the date is unknown). */
   status?: "upcoming" | "past";
 };

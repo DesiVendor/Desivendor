@@ -13,6 +13,11 @@ import { EventArch } from "@/components/events/event-card";
 import { SponsorWall, VendorList } from "@/components/sections/community-lists";
 import { PhotoGallery } from "@/components/sections/photo-gallery";
 import { CalendarIcon, PinIcon, TicketIcon } from "@/components/ui/icons";
+import { BoothPlannerSection } from "@/components/booth-planner/booth-planner-section";
+import { fill } from "@/lib/fill";
+import { boothTypes } from "@/content/floor-plans/booth-types";
+import { floorPlans } from "@/content/floor-plans";
+import { getEventOptions } from "@/lib/event-options";
 
 type Props = PageProps<"/[lang]/events/[slug]">;
 
@@ -48,6 +53,9 @@ export default async function EventPage({ params }: Props) {
   const highlights = event.highlights ? pick(event.highlights, locale) : [];
   const venueQuery = event.venue ? [event.venue.name, event.venue.address, event.venue.city].filter(Boolean).join(", ") : "";
   const jsonLd = eventJsonLd(event, locale);
+  const canRegister = status === "upcoming" && event.registrationOpen !== false;
+  const plan = event.floorPlan ? floorPlans[event.floorPlan] : null;
+  const eventOptions = canRegister ? await getEventOptions(locale) : [];
 
   return (
     <>
@@ -143,8 +151,8 @@ export default async function EventPage({ params }: Props) {
               </h2>
               <p className="mt-3 text-night/85">{t.events.participateBody}</p>
               <div className="mt-6 flex flex-col gap-3">
-                <ButtonLink href={`${href(locale, "/vendors/register")}?event=${event.slug}`} variant="secondary">
-                  {t.events.participateCta}
+                <ButtonLink href={canRegister ? (plan ? "#plan" : "#register") : `${href(locale, "/vendors/register")}?event=${event.slug}`} variant="secondary">
+                  {plan && canRegister ? t.events.planBoothCta : t.events.participateCta}
                 </ButtonLink>
                 <Link
                   href={`${href(locale, "/sponsors/become")}?event=${event.slug}`}
@@ -157,6 +165,27 @@ export default async function EventPage({ params }: Props) {
           )}
         </div>
       </Section>
+
+      {canRegister && (
+        <BoothPlannerSection
+          locale={locale}
+          eventSlug={event.slug}
+          plan={plan}
+          boothTypes={boothTypes}
+          takenSpots={event.takenSpots ?? []}
+          plannerLabels={t.planner}
+          zoneLabels={plan ? Object.fromEntries(plan.zones.map((z) => [z.id, pick(z.label, locale)])) : {}}
+          formLabels={t.form}
+          events={eventOptions}
+          headings={{
+            planner: t.planner.title,
+            plannerIntro: t.planner.intro,
+            disclaimer: plan ? fill(t.planner.disclaimer, { room: pick(plan.room, locale), venue: plan.venue }) : "",
+            form: t.register.title,
+            formIntro: t.register.intro,
+          }}
+        />
+      )}
 
       {event.poster && event.photos?.length ? (
         <Section tone="mist">
