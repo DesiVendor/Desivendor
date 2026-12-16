@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Desi Vendors website
 
-## Getting Started
+Bilingual (English / French) website for Desi Vendors, built with Next.js 16, TypeScript and Tailwind CSS, hosted on Vercel, with form submissions stored in Supabase.
 
-First, run the development server:
+## Pages
+
+| English | French | What it is |
+|---|---|---|
+| `/en` | `/fr` | Home: next event, community numbers, who we serve, past events |
+| `/en/about` | `/fr/about` | Story, mission, vision, how an event comes together |
+| `/en/events` | `/fr/events` | Upcoming and past events |
+| `/en/events/<slug>` | `/fr/events/<slug>` | One event: date, venue, map link, photos, vendors, sponsors |
+| `/en/vendors` | `/fr/vendors` | Vendors who took part, and why to join |
+| `/en/vendors/register` | `/fr/vendors/register` | Vendor registration form |
+| `/en/sponsors` | `/fr/sponsors` | Sponsor logos and benefits |
+| `/en/sponsors/become` | `/fr/sponsors/become` | Sponsorship enquiry form |
+| `/en/gallery` | `/fr/gallery` | Photos grouped by event |
+| `/en/testimonials` | `/fr/testimonials` | Quotes from visitors, vendors, sponsors |
+| `/en/contact` | `/fr/contact` | Phone, email, Instagram, Facebook, contact form |
+| `/en/privacy` | `/fr/privacy` | Privacy policy |
+
+Visitors who open `/` are sent to English or French based on their browser language.
+
+## Updating content (no coding experience needed)
+
+Everything you will update lives in `src/content/`.
+
+**Add an event**
+1. Copy `src/content/events/2027-02-montreal-ramadan-bazaar.ts` to a new file in the same folder.
+2. Change the slug, title, summary, date (`YYYY-MM-DD`), venue and text, in English and French.
+3. Open `src/content/events/index.ts`, import the new file and add it to `allEvents`.
+
+Events move from "Upcoming" to "Past" on their own the day after they happen. Upcoming events appear in the vendor and sponsor forms automatically.
+
+**Add photos to an event**
+1. Put the photos in `public/events/<event-slug>/` (JPG, ideally under 2,000 px wide).
+2. In the event file, add a `photos` list with `src`, `alt` (a short description in both languages), `width` and `height`. The first photo becomes the event's cover; the gallery page picks them up automatically.
+3. For a poster, add `poster` the same way.
+
+**Replace the placeholder past events**
+`src/content/events/past-placeholders.ts` holds one placeholder per type of event shown in the Instagram highlights. Replace each with a real event file, then delete it from that list.
+
+**Vendors, sponsors, testimonials**
+Edit `src/content/community.ts`. Each list has a commented example. Logos go in `public/vendors/` and `public/sponsors/`.
+
+**Logo**
+Save the official logo as `public/brand/logo.png` (square, 512×512 or larger) and set `OFFICIAL_LOGO` to `"/brand/logo.png"` in `src/components/layout/logo.tsx`.
+
+**Organization details** (phone, email, social links, follower counts): `src/content/site.ts`.
+
+**Wording** on every page: `src/i18n/dictionaries/en.ts` and `fr.ts`.
+
+## Form submissions
+
+Vendor registrations, sponsorship enquiries and contact messages are saved in Supabase, in the tables `vendor_registrations`, `sponsor_inquiries` and `contact_messages`. Read them in the Supabase dashboard under **Table Editor**. Each row has a `status` column (new, contacted, confirmed…) you can update as you follow up.
+
+The website's key can only add rows, never read them (Row Level Security). The schema is in `supabase/migrations/`.
+
+**Email alerts (optional):** create a free account at resend.com, then add `RESEND_API_KEY` in Vercel → Project → Settings → Environment Variables. Every submission will then also be emailed to desivendor@gmail.com.
+
+## Running locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # fill in the Supabase values
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deploying
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Push this folder to the GitHub repository connected to the Vercel project; Vercel builds and deploys automatically. The Supabase environment variables are already set on the Vercel project. When the domain is ready, add it in Vercel and update `NEXT_PUBLIC_SITE_URL`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Technical notes
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js App Router with Cache Components: every page is prerendered as static HTML. The "today" date used to split upcoming and past events is cached for an hour.
+- Routing by language uses a `[lang]` segment and `src/proxy.ts`; translations are plain TypeScript dictionaries (no extra library).
+- Fonts (Rozha One, Figtree) are self-hosted from `src/fonts/`.
+- SEO: per-page titles and descriptions, hreflang alternates, `sitemap.xml`, `robots.txt`, Organization and Event structured data.
+- Accessibility: skip link, landmarks, visible focus, labelled form fields with inline errors, keyboard-friendly menu and photo viewer, reduced-motion support.

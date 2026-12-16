@@ -1,0 +1,202 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { pick } from "@/i18n/config";
+import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
+import { allEvents, getEventBySlug, getEventStatus } from "@/content/events";
+import { getSponsors, getVendors } from "@/content/community";
+import { formatEventDate, formatTime, href, mapsUrl, pageMetadata } from "@/lib/site-helpers";
+import { eventJsonLd, JsonLd } from "@/lib/json-ld";
+import { ButtonLink, Container, EmptyState, Section } from "@/components/ui/primitives";
+import { EventArch } from "@/components/events/event-card";
+import { SponsorWall, VendorList } from "@/components/sections/community-lists";
+import { PhotoGallery } from "@/components/sections/photo-gallery";
+import { CalendarIcon, PinIcon } from "@/components/ui/icons";
+
+type Props = PageProps<"/[lang]/events/[slug]">;
+
+export function generateStaticParams() {
+  return allEvents.map((e) => ({ slug: e.slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await resolveLocale(params);
+  const { slug } = await params;
+  const event = getEventBySlug(slug);
+  if (!event) return {};
+  return pageMetadata(
+    locale,
+    `/events/${slug}`,
+    pick(event.title, locale),
+    pick(event.summary, locale),
+    event.poster?.src ?? event.photos?.[0]?.src,
+  );
+}
+
+export default async function EventPage({ params }: Props) {
+  const locale = await resolveLocale(params);
+  const { slug } = await params;
+  const event = getEventBySlug(slug);
+  if (!event) notFound();
+
+  const t = getDictionary(locale);
+  const status = await getEventStatus(event);
+  const vendors = getVendors(event.vendors ?? []);
+  const sponsors = getSponsors(event.sponsors ?? []);
+  const description = event.description ? pick(event.description, locale) : [pick(event.summary, locale)];
+  const highlights = event.highlights ? pick(event.highlights, locale) : [];
+  const venueQuery = event.venue ? [event.venue.name, event.venue.address, event.venue.city].filter(Boolean).join(", ") : "";
+  const jsonLd = eventJsonLd(event, locale);
+
+  return (
+    <>
+      <header className="night-sky on-dark text-white">
+        <Container className="grid items-end gap-10 py-14 sm:py-20 lg:grid-cols-[1.3fr_0.7fr]">
+          <div>
+            <Link href={href(locale, "/events")} className="text-sm font-semibold text-marigold-soft underline underline-offset-4">
+              {t.common.backToEvents}
+            </Link>
+            <p className="mt-6 font-semibold text-marigold-soft">
+              {t.eventTypes[event.type]} · {status === "upcoming" ? t.common.upcoming : t.common.past}
+            </p>
+            <h1 className="mt-2 text-4xl leading-tight sm:text-5xl lg:text-6xl">{pick(event.title, locale)}</h1>
+
+            <dl className="mt-8 space-y-4 text-lg">
+              <div className="flex items-start gap-3">
+                <dt>
+                  <CalendarIcon className="mt-1 h-6 w-6 text-marigold" />
+                  <span className="sr-only">{t.common.date}</span>
+                </dt>
+                <dd>
+                  {event.date ? formatEventDate(event.date, locale) : t.common.dateTba}
+                  {event.startTime && (
+                    <span className="text-white/80">
+                      {" "}
+                      · {formatTime(event.startTime, locale)}
+                      {event.endTime && ` – ${formatTime(event.endTime, locale)}`}
+                    </span>
+                  )}
+                </dd>
+              </div>
+              {event.venue && (
+                <div className="flex items-start gap-3">
+                  <dt>
+                    <PinIcon className="mt-1 h-6 w-6 text-marigold" />
+                    <span className="sr-only">{t.common.venue}</span>
+                  </dt>
+                  <dd>
+                    <span className="block font-semibold">{event.venue.name}</span>
+                    {event.venue.address && <span className="block text-white/80">{event.venue.address}</span>}
+                    <span className="block text-white/80">{event.venue.city}</span>
+                    <a href={mapsUrl(venueQuery)} className="mt-1 inline-block text-base text-marigold-soft underline underline-offset-4">
+                      {t.common.addToMaps}
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </div>
+          <div className="relative mx-auto w-full max-w-xs">
+            <div className="arch absolute -inset-2 bg-marigold" aria-hidden="true" />
+            <EventArch event={event} locale={locale} tone={status} className="relative bg-midnight" sizes="320px" />
+          </div>
+        </Container>
+      </header>
+
+      <Section>
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_0.6fr]">
+          <div className="prose-desi text-ink/90">
+            {description.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+            {highlights.length > 0 && (
+              <>
+                <h2 className="mt-10 text-3xl text-night">{t.events.highlights}</h2>
+                <ul className="mt-4 list-disc space-y-2 pl-5 marker:text-marigold">
+                  {highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+
+          {status === "upcoming" && (
+            <aside aria-labelledby="participate" className="arch self-start bg-marigold-soft px-8 pb-10 pt-24 text-center">
+              <h2 id="participate" className="text-3xl leading-tight text-night">
+                {t.events.participateTitle}
+              </h2>
+              <p className="mt-3 text-night/85">{t.events.participateBody}</p>
+              <div className="mt-6 flex flex-col gap-3">
+                <ButtonLink href={`${href(locale, "/vendors/register")}?event=${event.slug}`} variant="secondary">
+                  {t.events.participateCta}
+                </ButtonLink>
+                <Link
+                  href={`${href(locale, "/sponsors/become")}?event=${event.slug}`}
+                  className="font-semibold text-night underline underline-offset-4"
+                >
+                  {t.events.sponsorCta}
+                </Link>
+              </div>
+            </aside>
+          )}
+        </div>
+      </Section>
+
+      {event.poster && event.photos?.length ? (
+        <Section tone="mist">
+          <Image
+            src={event.poster.src}
+            alt={pick(event.poster.alt, locale)}
+            width={event.poster.width}
+            height={event.poster.height}
+            className="mx-auto max-h-[80vh] w-auto rounded-xl"
+          />
+        </Section>
+      ) : null}
+
+      {status === "past" && (
+        <Section tone="mist" aria-labelledby="photos">
+          <h2 id="photos" className="text-4xl text-night">
+            {t.events.galleryTitle}
+          </h2>
+          <div className="mt-8">
+            {event.photos?.length ? (
+              <PhotoGallery
+                photos={event.photos.map((p) => ({ src: p.src, width: p.width, height: p.height, alt: pick(p.alt, locale) }))}
+                labels={{ open: t.gallery.openPhoto, close: t.gallery.closePhoto, previous: t.gallery.previous, next: t.gallery.next }}
+              />
+            ) : (
+              <EmptyState>{t.common.photosSoon}</EmptyState>
+            )}
+          </div>
+        </Section>
+      )}
+
+      {vendors.length > 0 && (
+        <Section aria-labelledby="event-vendors">
+          <h2 id="event-vendors" className="text-4xl text-night">
+            {t.events.vendorsAtEvent}
+          </h2>
+          <div className="mt-8">
+            <VendorList vendors={vendors} locale={locale} />
+          </div>
+        </Section>
+      )}
+
+      {sponsors.length > 0 && (
+        <Section tone="mist" aria-labelledby="event-sponsors">
+          <h2 id="event-sponsors" className="text-4xl text-night">
+            {t.events.sponsorsOfEvent}
+          </h2>
+          <div className="mt-8">
+            <SponsorWall sponsors={sponsors} />
+          </div>
+        </Section>
+      )}
+
+      {jsonLd && <JsonLd data={jsonLd} />}
+    </>
+  );
+}
