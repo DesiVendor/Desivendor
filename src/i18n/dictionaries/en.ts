@@ -38,6 +38,8 @@ const en = {
     followInstagram: "Follow us on Instagram",
     joinFacebook: "Join our Facebook group",
     backToEvents: "Back to all events",
+    admission: "Admission",
+    freeEntry: "Free entry",
     poweredBy: "Run by CanWay Traders",
   },
   home: {
@@ -70,6 +72,8 @@ const en = {
       "Shop local, eat well and celebrate with your family. Check back here for every new date and venue.",
     visitorsCta: "See what's coming up",
     pastTitle: "From our past events",
+    vendorLogosTitle: "Vendors who have joined our bazaars",
+    vendorLogosCta: "Meet our vendors",
     testimonialsTitle: "What people say",
   },
   eventTypes: {

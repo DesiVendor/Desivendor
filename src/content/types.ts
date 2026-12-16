@@ -18,6 +18,19 @@ export type Photo = {
   height: number;
 };
 
+/**
+ * A decorative cover image for event cards. Can be a stock photo
+ * (e.g. from Unsplash) until real photos from the event are available.
+ * Unlike `photos`, covers are never shown in the gallery.
+ */
+export type Cover = {
+  /** Path inside /public, or an https://images.unsplash.com/... URL */
+  src: string;
+  alt: Localized;
+  /** Photographer credit, e.g. "James Lo on Unsplash" */
+  credit?: string;
+};
+
 export type Venue = {
   name: string;
   address?: string;
@@ -41,6 +54,10 @@ export type DesiEvent = {
   venue?: Venue;
   /** Event poster, shown on the event page (portrait works best). */
   poster?: Photo;
+  /** Image shown inside the arch on event cards. Falls back to the poster, then the first photo. */
+  cover?: Cover;
+  /** Shows "Free entry" on the event page. */
+  freeEntry?: boolean;
   highlights?: Localized<string[]>;
   /** Slugs from src/content/vendors.ts */
   vendors?: string[];

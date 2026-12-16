@@ -12,7 +12,7 @@ import { ButtonLink, Container, EmptyState, Section } from "@/components/ui/prim
 import { EventArch } from "@/components/events/event-card";
 import { SponsorWall, VendorList } from "@/components/sections/community-lists";
 import { PhotoGallery } from "@/components/sections/photo-gallery";
-import { CalendarIcon, PinIcon } from "@/components/ui/icons";
+import { CalendarIcon, PinIcon, TicketIcon } from "@/components/ui/icons";
 
 type Props = PageProps<"/[lang]/events/[slug]">;
 
@@ -79,6 +79,15 @@ export default async function EventPage({ params }: Props) {
                   )}
                 </dd>
               </div>
+              {event.freeEntry && (
+                <div className="flex items-start gap-3">
+                  <dt>
+                    <TicketIcon className="mt-1 h-6 w-6 text-marigold" />
+                    <span className="sr-only">{t.common.admission}</span>
+                  </dt>
+                  <dd>{t.common.freeEntry}</dd>
+                </div>
+              )}
               {event.venue && (
                 <div className="flex items-start gap-3">
                   <dt>
@@ -97,10 +106,15 @@ export default async function EventPage({ params }: Props) {
               )}
             </dl>
           </div>
-          <div className="relative mx-auto w-full max-w-xs">
-            <div className="arch absolute -inset-2 bg-marigold" aria-hidden="true" />
-            <EventArch event={event} locale={locale} tone={status} className="relative bg-midnight" sizes="320px" />
-          </div>
+          <figure className="mx-auto w-full max-w-xs">
+            <div className="relative">
+              <div className="arch absolute -inset-2 bg-marigold" aria-hidden="true" />
+              <EventArch event={event} locale={locale} tone={status} className="relative bg-midnight" sizes="320px" />
+            </div>
+            {event.cover?.credit && (
+              <figcaption className="mt-3 text-center text-xs text-white/60">{event.cover.credit}</figcaption>
+            )}
+          </figure>
         </Container>
       </header>
 

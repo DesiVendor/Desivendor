@@ -1,13 +1,20 @@
 import { cacheLife } from "next/cache";
 import type { DesiEvent } from "../types";
 import ramadanBazaar2027 from "./2027-02-montreal-ramadan-bazaar";
+import ramadanBazaar2027RamadanEdition from "./2027-02-montreal-ramadan-bazaar-ramadan-edition";
+import multiculturalBazaar2026 from "./2026-montreal-multicultural-bazaar";
 import pastPlaceholders from "./past-placeholders";
 
 /**
  * Every event on the site. To add one: create a file in this folder
  * (copy an existing one), import it here and add it to the list.
  */
-export const allEvents: DesiEvent[] = [ramadanBazaar2027, ...pastPlaceholders];
+export const allEvents: DesiEvent[] = [
+  ramadanBazaar2027,
+  ramadanBazaar2027RamadanEdition,
+  multiculturalBazaar2026,
+  ...pastPlaceholders,
+];
 
 /**
  * Today's date in Montreal as "YYYY-MM-DD".

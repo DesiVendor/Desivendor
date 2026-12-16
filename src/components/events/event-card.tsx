@@ -25,7 +25,7 @@ export function EventArch({
   sizes?: string;
 }) {
   const parts = event.date ? dateParts(event.date, locale) : null;
-  const cover = event.poster ?? event.photos?.[0];
+  const cover = event.cover ?? event.poster ?? event.photos?.[0];
 
   return (
     <div

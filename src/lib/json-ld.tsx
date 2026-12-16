@@ -52,6 +52,7 @@ export function eventJsonLd(event: DesiEvent, locale: Locale) {
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     url: new URL(href(locale, `/events/${event.slug}`), site.url).toString(),
     ...(event.poster ? { image: [new URL(event.poster.src, site.url).toString()] } : {}),
+    ...(event.freeEntry ? { isAccessibleForFree: true } : {}),
     ...(event.venue
       ? {
           location: {

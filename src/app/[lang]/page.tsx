@@ -3,13 +3,14 @@ import Link from "next/link";
 import { pick } from "@/i18n/config";
 import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
 import { getEvents } from "@/content/events";
-import { testimonials } from "@/content/community";
+import { testimonials, vendors } from "@/content/community";
 import { site } from "@/content/site";
 import type { EventType } from "@/content/types";
 import { formatNumber, formatEventDate, href, pageMetadata } from "@/lib/site-helpers";
 import { ButtonLink, Container, Crescent, Section } from "@/components/ui/primitives";
 import { EventArch, EventCard, EventGrid } from "@/components/events/event-card";
 import { TestimonialList } from "@/components/sections/testimonial-list";
+import { LogoMarquee } from "@/components/sections/logo-marquee";
 import { InstagramIcon, PinIcon } from "@/components/ui/icons";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -164,6 +165,25 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
             </EventGrid>
           </div>
         </Section>
+      )}
+
+      {/* Vendor logos scroll by once logos are added in src/content/community.ts */}
+      {vendors.some((v) => v.logo) && (
+        <section aria-labelledby="vendor-logos-title" className="border-y border-line bg-mist py-14">
+          <Container>
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <h2 id="vendor-logos-title" className="text-3xl text-night sm:text-4xl">
+                {t.home.vendorLogosTitle}
+              </h2>
+              <Link href={href(locale, "/vendors")} className="font-semibold text-night underline decoration-marigold decoration-2 underline-offset-[6px]">
+                {t.home.vendorLogosCta}
+              </Link>
+            </div>
+          </Container>
+          <div className="mt-8">
+            <LogoMarquee vendors={vendors} label={t.home.vendorLogosTitle} />
+          </div>
+        </section>
       )}
 
       {/* Testimonials appear once real quotes are added */}

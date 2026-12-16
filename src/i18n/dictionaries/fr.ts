@@ -40,6 +40,8 @@ const fr: Dictionary = {
     followInstagram: "Suivez-nous sur Instagram",
     joinFacebook: "Rejoignez notre groupe Facebook",
     backToEvents: "Retour aux événements",
+    admission: "Admission",
+    freeEntry: "Entrée gratuite",
     poweredBy: "Géré par CanWay Traders",
   },
   home: {
@@ -72,6 +74,8 @@ const fr: Dictionary = {
       "Achetez local, mangez bien et célébrez en famille. Revenez ici pour chaque nouvelle date et chaque nouveau lieu.",
     visitorsCta: "Voir ce qui s’en vient",
     pastTitle: "Nos événements passés",
+    vendorLogosTitle: "Ils ont exposé à nos bazars",
+    vendorLogosCta: "Découvrir nos exposants",
     testimonialsTitle: "Ce qu’on dit de nous",
   },
   eventTypes: {
