@@ -37,8 +37,8 @@ Events move from "Upcoming" to "Past" on their own the day after they happen. Up
 2. In the event file, add a `photos` list with `src`, `alt` (a short description in both languages), `width` and `height`. The first photo becomes the event's cover; the gallery page picks them up automatically.
 3. For a poster, add `poster` the same way.
 
-**Replace the placeholder past events**
-`src/content/events/past-placeholders.ts` holds one placeholder per type of event shown in the Instagram highlights. Replace each with a real event file, then delete it from that list.
+**Event photos from Google Drive**
+Drive photos are resized to about 1125×2000 and saved to `public/events/<event-slug>/` before being listed in the event file. Use `cover` to choose the photo shown in the arch. Photos that don't belong to one event go in `public/moments/` and `src/content/moments.ts`.
 
 **Vendors, sponsors, testimonials**
 Edit `src/content/community.ts`. Each list has a commented example. Logos go in `public/vendors/` and `public/sponsors/`.

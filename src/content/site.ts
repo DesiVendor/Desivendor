@@ -9,6 +9,8 @@ export const site = {
   email: "desivendor@gmail.com",
   phone: "450-455-6466",
   phoneHref: "tel:+14504556466",
+  /** WhatsApp chat link for the same number */
+  whatsapp: "https://wa.me/14504556466",
   city: "Vaudreuil-Dorion",
   region: "QC",
   country: "CA",

@@ -13,7 +13,35 @@ import type { Sponsor, Testimonial, Vendor } from "./types";
  *   instagram: "sabasweets",
  * },
  */
-export const vendors: Vendor[] = [];
+export const vendors: Vendor[] = [
+  // Names read from event photos. Add each vendor's logo (logo: { src, alt, width, height }),
+  // website or Instagram handle when you have them.
+  {
+    slug: "hk-jewels",
+    name: "HK Jewels",
+    category: { en: "Jewellery and accessories", fr: "Bijoux et accessoires" },
+    description: { en: "Luxury jewellery.", fr: "Bijoux de luxe." },
+  },
+  {
+    slug: "blissful-spa",
+    name: "BlissFul Spa & Massage",
+    category: { en: "Henna and beauty", fr: "Henné et beauté" },
+    description: {
+      en: "Facials, skin treatments and massages in Vaudreuil-Dorion.",
+      fr: "Soins du visage, traitements de la peau et massages à Vaudreuil-Dorion.",
+    },
+  },
+  {
+    slug: "bebo-boutique",
+    name: "Bebo Boutique",
+    category: { en: "Clothing and fashion", fr: "Vêtements et mode" },
+  },
+  {
+    slug: "heritage-boutique",
+    name: "Heritage Boutique",
+    category: { en: "Clothing and fashion", fr: "Vêtements et mode" },
+  },
+];
 
 /**
  * SPONSORS we have worked with. Put logo files (SVG or PNG on a transparent

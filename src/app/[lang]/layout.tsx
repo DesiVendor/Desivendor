@@ -10,6 +10,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { Logo } from "@/components/layout/logo";
 import { ArchClipDefs } from "@/components/ui/primitives";
 import { JsonLd, organizationJsonLd } from "@/lib/json-ld";
+import { WhatsAppIcon } from "@/components/ui/icons";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -70,6 +71,14 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           {children}
         </main>
         <SiteFooter locale={locale} />
+        <a
+          href={site.whatsapp}
+          rel="noopener"
+          className="fixed bottom-5 right-5 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-4 font-semibold text-night shadow-[0_8px_28px_-8px_rgb(13_21_48/0.45)] ring-1 ring-line transition-transform hover:-translate-y-0.5 sm:px-5"
+        >
+          <WhatsAppIcon className="h-6 w-6 text-[#1f8f4e]" />
+          <span className="max-sm:sr-only">{t.common.whatsapp}</span>
+        </a>
         <JsonLd data={organizationJsonLd(locale)} />
       </body>
     </html>

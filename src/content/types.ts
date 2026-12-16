@@ -19,15 +19,14 @@ export type Photo = {
 };
 
 /**
- * A decorative cover image for event cards. Can be a stock photo
- * (e.g. from Unsplash) until real photos from the event are available.
- * Unlike `photos`, covers are never shown in the gallery.
+ * The image shown inside the arch on event cards, usually one of the
+ * event's own photos. Covers are not shown in the gallery by themselves.
  */
 export type Cover = {
-  /** Path inside /public, or an https://images.unsplash.com/... URL */
+  /** Path inside /public, e.g. "/events/eid-mela-2024/bazaar-floor.jpg" */
   src: string;
   alt: Localized;
-  /** Photographer credit, e.g. "James Lo on Unsplash" */
+  /** Optional photographer credit */
   credit?: string;
 };
 

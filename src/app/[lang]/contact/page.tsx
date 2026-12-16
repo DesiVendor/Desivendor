@@ -5,7 +5,7 @@ import { site } from "@/content/site";
 import { href, pageMetadata } from "@/lib/site-helpers";
 import { PageHeader, Section } from "@/components/ui/primitives";
 import { ContactForm } from "@/components/forms/forms";
-import { FacebookIcon, InstagramIcon, MailIcon, PhoneIcon, PinIcon } from "@/components/ui/icons";
+import { FacebookIcon, InstagramIcon, MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/components/ui/icons";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contact">): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -19,6 +19,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
 
   const channels = [
     { icon: PhoneIcon, label: t.contact.phone, value: site.phone, href: site.phoneHref },
+    { icon: WhatsAppIcon, label: "WhatsApp", value: t.common.whatsapp, href: site.whatsapp },
     { icon: MailIcon, label: t.contact.email, value: site.email, href: `mailto:${site.email}` },
     { icon: InstagramIcon, label: "Instagram", value: site.social.instagramHandle, href: site.social.instagram },
     { icon: FacebookIcon, label: "Facebook", value: t.common.joinFacebook, href: site.social.facebookGroup },

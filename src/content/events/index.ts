@@ -3,7 +3,10 @@ import type { DesiEvent } from "../types";
 import ramadanBazaar2027 from "./2027-02-montreal-ramadan-bazaar";
 import ramadanBazaar2027RamadanEdition from "./2027-02-montreal-ramadan-bazaar-ramadan-edition";
 import multiculturalBazaar2026 from "./2026-montreal-multicultural-bazaar";
-import pastPlaceholders from "./past-placeholders";
+import ramadanBazaar2025 from "./2025-02-montreal-ramadan-bazaar";
+import chandRaat2025 from "./2025-03-chand-raat";
+import eidMela2024 from "./2024-04-eid-mela";
+import chandRaat2024 from "./2024-04-chand-raat";
 
 /**
  * Every event on the site. To add one: create a file in this folder
@@ -13,7 +16,10 @@ export const allEvents: DesiEvent[] = [
   ramadanBazaar2027,
   ramadanBazaar2027RamadanEdition,
   multiculturalBazaar2026,
-  ...pastPlaceholders,
+  chandRaat2025,
+  ramadanBazaar2025,
+  eidMela2024,
+  chandRaat2024,
 ];
 
 /**
@@ -45,7 +51,8 @@ export async function getEvents() {
     .sort((a, b) => (a.date ?? "9999").localeCompare(b.date ?? "9999"));
   const past = allEvents
     .filter((e) => !isUpcoming(e, today))
-    .sort((a, b) => (b.date ?? "0000").localeCompare(a.date ?? "0000"));
+    // Newest first; past events without a date yet are treated as the most recent.
+    .sort((a, b) => (b.date ?? "9999").localeCompare(a.date ?? "9999"));
   return { upcoming, past };
 }
 
