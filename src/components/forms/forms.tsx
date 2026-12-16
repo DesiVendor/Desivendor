@@ -102,10 +102,9 @@ const list = (state: FormState, key: string) => {
 /** A booth picked with the booth planner on an event page. */
 export type PickedBooth = {
   type: (typeof boothSizes)[number];
-  width: number;
-  depth: number;
-  spot: string | null;
-  /** e.g. "Two tables, 12 × 6 ft, A2" */
+  /** Table numbers from the floor plan, e.g. ["22", "23"] */
+  tables: string[];
+  /** e.g. "Two tables, Tables 22 and 23, $500 CAD" */
   summary: string;
 };
 
@@ -147,9 +146,7 @@ export function VendorRegistrationForm({
               </a>
             </div>
           )}
-          <input type="hidden" name="boothSpot" value={booth?.spot ?? ""} />
-          <input type="hidden" name="boothWidth" value={booth ? String(booth.width) : ""} />
-          <input type="hidden" name="boothDepth" value={booth ? String(booth.depth) : ""} />
+          <input type="hidden" name="boothTables" value={booth?.tables.join(",") ?? ""} />
           <div className="grid gap-6 sm:grid-cols-2">
             <TextField name="businessName" label={labels.businessName} labels={labels} required autoComplete="organization" defaultValue={v(s, "businessName")} error={s.errors?.businessName} />
             <TextField name="contactName" label={labels.contactName} labels={labels} required autoComplete="name" defaultValue={v(s, "contactName")} error={s.errors?.contactName} />

@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Localized } from "@/i18n/config";
-import type { BoothType, BoothTypeId, FloorPlan, Spot } from "@/content/floor-plans/types";
-import { customLimits, fits, ftToM, tablesForWidth } from "@/content/floor-plans/booth-types";
+import type { BoothType, BoothTypeId, FloorPlan, Table } from "@/content/floor-plans/types";
+import { cornerOf, formatCad } from "@/content/floor-plans/booth-types";
 import { cx } from "@/components/ui/primitives";
 import { fill } from "@/lib/fill";
 import { FloorPlanSvg } from "./floor-plan-svg";
@@ -11,9 +11,8 @@ import type { HallScene } from "./hall-scene";
 
 export type BoothChoice = {
   type: BoothTypeId;
-  width: number;
-  depth: number;
-  spot: string | null;
+  tables: string[];
+  priceCad: number;
 };
 
 export type PlannerLabels = {
@@ -29,48 +28,57 @@ export type PlannerLabels = {
   resetView: string;
   step1: string;
   step2: string;
-  customWidth: string;
-  customDepth: string;
-  spotSelect: string;
-  spotSelectPlaceholder: string;
-  fitsCount: string;
-  noFitting: string;
-  tooSmall: string;
-  cornerOnly: string;
-  takenSpot: string;
+  step2Single: string;
+  step2Double: string;
+  step2Corner: string;
+  availableCount: string;
+  noneLeft: string;
+  noCornersLeft: string;
+  bookedBy: string;
+  cornerOnlyAsPair: string;
+  notACorner: string;
+  notSideBySide: string;
   legendSelected: string;
   legendAvailable: string;
-  legendNoFit: string;
-  legendTaken: string;
+  legendBooked: string;
+  legendNotForType: string;
   summaryTitle: string;
-  noSpotYet: string;
+  noTableYet: string;
+  oneMore: string;
+  tablesList: string;
+  tableSingle: string;
+  priceLabel: string;
+  perEvent: string;
   reserveCta: string;
   pickFirst: string;
   skipCta: string;
   reserveNote: string;
   selected: string;
-  hovering: string;
-  yourBusiness: string;
+  hoverAvailable: string;
+  hoverBooked: string;
+  yourBooth: string;
+  available: string;
   entrance: string;
-  zoneNames: Record<Spot["zone"], string>;
-  spotOption: string;
+  door: string;
+  stage: string;
+  tableOption: string;
+  cornerOption: string;
   planTitle: string;
-  range: string;
+  tagline: string;
+  and: string;
 };
 
 type Props = {
   locale: "en" | "fr";
   plan: FloorPlan;
   boothTypes: BoothType[];
-  takenSpots: string[];
+  bookings: Record<string, string>;
+  eventTitle: string;
   labels: PlannerLabels;
-  /** Names for the food, kids and welcome zones. */
-  zoneLabels: Record<string, string>;
   initial?: BoothChoice | null;
   onReserve(choice: BoothChoice): void;
   onSkip(): void;
 };
-
 
 const pick = (v: Localized, locale: "en" | "fr") => v[locale];
 
@@ -88,69 +96,84 @@ function hasWebGL() {
 }
 const noSubscribe = () => () => {};
 
-export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zoneLabels, initial, onReserve, onSkip }: Props) {
+/** Two tables sit side by side when they face the same way and nearly touch. */
+function sideBySide(a: Table, b: Table) {
+  if (a.facing !== b.facing) return false;
+  const along = a.facing === 90 || a.facing === 270 ? Math.abs(a.z - b.z) : Math.abs(a.x - b.x);
+  const across = a.facing === 90 || a.facing === 270 ? Math.abs(a.x - b.x) : Math.abs(a.z - b.z);
+  return across < 1 && along <= (a.width + b.width) / 2 + 1.5;
+}
+
+export function BoothPlanner({ locale, plan, boothTypes, bookings, eventTitle, labels, initial, onReserve, onSkip }: Props) {
   const [typeId, setTypeId] = useState<BoothTypeId>(initial?.type ?? "single");
-  const [customW, setCustomW] = useState(initial?.type === "custom" ? initial.width : 10);
-  const [customD, setCustomD] = useState(initial?.type === "custom" ? initial.depth : 6);
-  const [spotId, setSpotId] = useState<string | null>(initial?.spot ?? null);
+  const [picked, setPicked] = useState<string[]>(initial?.tables ?? []);
   const [chosenView, setView] = useState<"3d" | "plan">("3d");
-  // Browsers without WebGL get the floor plan only.
   const webgl = useSyncExternalStore(noSubscribe, hasWebGL, () => true);
   const view = webgl ? chosenView : "plan";
   const [sceneReady, setSceneReady] = useState(false);
   const [hoverId, setHoverId] = useState<string | null>(null);
-  const [message, setMessage] = useState<string>("");
+  const [message, setMessage] = useState("");
   const [announce, setAnnounce] = useState("");
+  const ids = { step2: useId(), msg: useId() };
 
-  const ids = { step1: useId(), step2: useId(), spot: useId(), w: useId(), d: useId(), msg: useId() };
+  const type = boothTypes.find((b) => b.id === typeId) ?? boothTypes[0];
+  const tableById = useMemo(() => new Map(plan.tables.map((t) => [t.id, t])), [plan.tables]);
+  const isBooked = useCallback((id: string) => Boolean(bookings[id]), [bookings]);
 
-  const type = boothTypes.find((b) => b.id === typeId) ?? boothTypes[1];
-  const width = typeId === "custom" ? customW : type.width;
-  const depth = typeId === "custom" ? customD : type.depth;
-  const tables = typeId === "custom" ? tablesForWidth(width) : type.tables;
-
-  const takenIds = useMemo(() => new Set(takenSpots), [takenSpots]);
-  const fitIds = useMemo(
-    () => new Set(plan.spots.filter((s) => fits(typeId, width, depth, s)).map((s) => s.id)),
-    [plan.spots, typeId, width, depth],
+  const openCorners = useMemo(
+    () => plan.corners.filter((c) => c.tables.every((id) => !isBooked(id))),
+    [plan.corners, isBooked],
   );
-  const spotById = useMemo(() => new Map(plan.spots.map((s) => [s.id, s])), [plan.spots]);
-  const available = plan.spots.filter((s) => fitIds.has(s.id) && !takenIds.has(s.id));
+  const pickable = useMemo(() => {
+    if (typeId === "corner") return new Set(openCorners.flatMap((c) => c.tables));
+    return new Set(plan.tables.filter((t) => !isBooked(t.id) && !cornerOf(plan, t.id)).map((t) => t.id));
+  }, [typeId, openCorners, plan, isBooked]);
 
-  const where = (s: Spot) => labels.zoneNames[s.zone];
-  const spotLabel = (s: Spot) => fill(labels.spotOption, { id: s.id, where: where(s), w: s.width, d: s.depth });
+  // Tables picked for another booth type are set aside when the type changes.
+  const selection = useMemo(() => picked.filter((id) => pickable.has(id)).slice(0, type.tables), [picked, pickable, type.tables]);
+  const selectedSet = useMemo(() => new Set(selection), [selection]);
+  const complete = selection.length === type.tables;
 
-  // If the booth changes and the chosen spot no longer fits, the choice is set aside (and explained).
-  const chosen = spotId ? spotById.get(spotId) ?? null : null;
-  const selectedSpot = chosen && fitIds.has(chosen.id) && !takenIds.has(chosen.id) ? chosen : null;
-  const dropNote =
-    chosen && !selectedSpot
-      ? typeId === "corner"
-        ? labels.cornerOnly
-        : fill(labels.tooSmall, { id: chosen.id, w: chosen.width, d: chosen.depth })
-      : "";
-  const shownMessage = message || dropNote;
+  const listTables = (list: string[]) =>
+    list.length === 1 ? fill(labels.tableSingle, { id: list[0] }) : fill(labels.tablesList, { a: list[0], b: list[1] ?? "" });
 
   const choose = useCallback(
     (id: string) => {
-      const s = spotById.get(id);
-      if (!s) return;
-      if (takenIds.has(id)) {
-        setMessage(fill(labels.takenSpot, { id }));
+      const vendor = bookings[id];
+      if (vendor) {
+        setMessage(fill(labels.bookedBy, { id, vendor }));
         return;
       }
-      if (!fitIds.has(id)) {
-        setMessage(typeId === "corner" ? labels.cornerOnly : fill(labels.tooSmall, { id, w: s.width, d: s.depth }));
+      const corner = cornerOf(plan, id);
+      if (typeId === "corner") {
+        if (!corner) {
+          setMessage(fill(labels.notACorner, { list: plan.corners.map((c) => c.tables.join(labels.and)).join(", ") }));
+          return;
+        }
+        setMessage("");
+        setPicked([...corner.tables]);
+        setAnnounce(fill(labels.selected, { tables: fill(labels.tablesList, { a: corner.tables[0], b: corner.tables[1] }) }));
+        return;
+      }
+      if (corner) {
+        setMessage(fill(labels.cornerOnlyAsPair, { a: corner.tables[0], b: corner.tables[1] }));
         return;
       }
       setMessage("");
-      setSpotId(id);
-      setAnnounce(fill(labels.selected, { id, where: labels.zoneNames[s.zone] }));
+      setPicked((prev) => {
+        const current = prev.filter((p) => pickable.has(p));
+        let next: string[];
+        if (current.includes(id)) next = current.filter((p) => p !== id);
+        else if (type.tables === 1) next = [id];
+        else next = [...current, id].slice(-type.tables);
+        setAnnounce(next.length ? fill(labels.selected, { tables: next.join(labels.and) }) : "");
+        return next;
+      });
     },
-    [spotById, takenIds, fitIds, typeId, labels],
+    [bookings, plan, typeId, type.tables, pickable, labels],
   );
 
-  // ---- 3D scene lifecycle ----
+  // ---- 3D scene ----
   const mountRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HallScene | null>(null);
   const chooseRef = useRef(choose);
@@ -167,7 +190,15 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
       sceneRef.current = createHallScene(
         el,
         plan,
-        { entrance: labels.entrance, zones: zoneLabels, banner: labels.yourBusiness },
+        {
+          entrance: labels.entrance,
+          door: labels.door,
+          stage: labels.stage,
+          available: labels.available,
+          yourBooth: labels.yourBooth,
+          eventTitle,
+          tagline: labels.tagline,
+        },
         { onPick: (id) => chooseRef.current(id), onHover: setHoverId },
       );
       setSceneReady(true);
@@ -178,36 +209,40 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
       sceneRef.current = null;
       setSceneReady(false);
     };
-  }, [view, webgl, plan, labels.entrance, labels.yourBusiness, zoneLabels]);
+  }, [view, webgl, plan, eventTitle, labels]);
 
   useEffect(() => {
-    sceneRef.current?.update({
-      selectedId: selectedSpot?.id ?? null,
-      boothWidth: width,
-      boothDepth: depth,
-      tables,
-      corner: typeId === "corner",
-      fitIds,
-      takenIds,
-      businessName: "",
-    });
-  }, [sceneReady, selectedSpot, width, depth, tables, typeId, fitIds, takenIds]);
+    sceneRef.current?.update({ selected: selectedSet, pickable, bookings });
+  }, [sceneReady, selectedSet, pickable, bookings]);
 
-  const lastFocused = useRef<string | null>(null);
+  const lastFocus = useRef("");
   useEffect(() => {
-    const id = selectedSpot?.id ?? null;
-    if (sceneReady && id && id !== lastFocused.current) {
-      sceneRef.current?.focus(id);
-      lastFocused.current = id;
+    const key = selection.join(",");
+    if (sceneReady && key && key !== lastFocus.current) {
+      sceneRef.current?.focus(selection);
+      lastFocus.current = key;
     }
-  }, [sceneReady, selectedSpot]);
+  }, [sceneReady, selection]);
 
-  const hoverSpot = hoverId ? spotById.get(hoverId) : null;
+  const hoverTable = hoverId ? tableById.get(hoverId) : null;
+  const tableLabel = (t: Table) =>
+    bookings[t.id] ? fill(labels.hoverBooked, { id: t.id, vendor: bookings[t.id] }) : fill(labels.hoverAvailable, { id: t.id });
 
-  const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, Math.round(v) || min));
+  const apart =
+    typeId === "double" && selection.length === 2 && !sideBySide(tableById.get(selection[0])!, tableById.get(selection[1])!);
+
+  const stepHint = typeId === "single" ? labels.step2Single : typeId === "double" ? labels.step2Double : labels.step2Corner;
+  const options =
+    typeId === "corner"
+      ? openCorners.map((c) => ({ key: c.id, ids: c.tables as string[], label: fill(labels.cornerOption, { a: c.tables[0], b: c.tables[1] }) }))
+      : plan.tables
+          .filter((t) => pickable.has(t.id))
+          .map((t) => ({ key: t.id, ids: [t.id], label: fill(labels.tableOption, { id: t.id }) }));
+
+  const price = formatCad(type.priceCad, locale);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.45fr_1fr] lg:gap-10">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-10">
       {/* Viewer */}
       <div className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -243,40 +278,38 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
           )}
         </div>
 
-        <div className="relative mt-3 aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-stage sm:aspect-[16/11]">
+        <div className="relative mt-3 aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] border border-line bg-stage sm:aspect-[3/2]">
           {view === "3d" ? (
             <>
               <div ref={mountRef} className="absolute inset-0" aria-hidden="true" />
-              {!sceneReady && (
-                <div className="absolute inset-0 flex items-center justify-center text-muted">{labels.loading3d}</div>
-              )}
-              {hoverSpot && (
-                <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-sm font-medium text-night shadow">
-                  {fill(labels.hovering, { id: hoverSpot.id, w: hoverSpot.width, d: hoverSpot.depth, where: where(hoverSpot) })}
+              {!sceneReady && <div className="absolute inset-0 flex items-center justify-center text-muted">{labels.loading3d}</div>}
+              {hoverTable && (
+                <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-night shadow-float">
+                  {tableLabel(hoverTable)}
                 </div>
               )}
             </>
           ) : (
-            <div className="absolute inset-0 p-2 sm:p-4">
+            <div className="absolute inset-0 p-2 sm:p-3">
               <FloorPlanSvg
                 plan={plan}
-                selectedId={selectedSpot?.id ?? null}
-                fitIds={fitIds}
-                takenIds={takenIds}
+                selected={selectedSet}
+                pickable={pickable}
+                bookings={bookings}
                 onPick={choose}
-                labels={{ title: labels.planTitle, entrance: labels.entrance, zones: zoneLabels, spotLabel }}
+                labels={{ title: labels.planTitle, entrance: labels.entrance, stage: labels.stage, tableLabel }}
               />
             </div>
           )}
         </div>
 
         <p className="mt-3 text-sm text-muted">{view === "3d" ? labels.hint3d : labels.hintPlan}</p>
-        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink" aria-label="Legend">
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink">
           {[
             { c: "bg-marigold", t: labels.legendSelected },
-            { c: "bg-white ring-1 ring-night/30", t: labels.legendAvailable },
-            { c: "bg-tile-nofit", t: labels.legendNoFit },
-            ...(takenIds.size ? [{ c: "bg-tile-taken", t: labels.legendTaken }] : []),
+            { c: "bg-marigold-soft ring-1 ring-night/30", t: labels.legendAvailable },
+            { c: "bg-night", t: labels.legendBooked },
+            { c: "bg-tile-nofit", t: labels.legendNotForType },
           ].map((l) => (
             <li key={l.t} className="inline-flex items-center gap-2">
               <span className={cx("h-3.5 w-3.5 rounded-sm", l.c)} aria-hidden="true" />
@@ -289,7 +322,7 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
       {/* Controls */}
       <div className="min-w-0 space-y-8">
         <fieldset>
-          <legend id={ids.step1} className="flex items-center gap-3 font-display text-2xl text-night">
+          <legend className="flex items-center gap-3 font-display text-2xl text-night">
             <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-night font-sans text-base font-bold text-white">
               1
             </span>
@@ -298,8 +331,6 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
           <div className="mt-4 grid gap-2.5">
             {boothTypes.map((b) => {
               const active = b.id === typeId;
-              const bw = b.id === "custom" ? customW : b.width;
-              const bd = b.id === "custom" ? customD : b.depth;
               return (
                 <label
                   key={b.id}
@@ -322,9 +353,7 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <span className="font-semibold text-night">{pick(b.name, locale)}</span>
-                      <span className="text-sm tabular-nums text-muted">
-                        {bw} × {bd} {locale === "fr" ? "pi" : "ft"} ({ftToM(bw)} × {ftToM(bd)} m)
-                      </span>
+                      <span className="font-semibold tabular-nums text-night">{formatCad(b.priceCad, locale)}</span>
                     </span>
                     <span className="mt-0.5 block text-sm text-muted">{pick(b.blurb, locale)}</span>
                   </span>
@@ -332,35 +361,6 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
               );
             })}
           </div>
-
-          {typeId === "custom" && (
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              {[
-                { id: ids.w, label: labels.customWidth, value: customW, set: setCustomW, min: customLimits.minWidth, max: customLimits.maxWidth },
-                { id: ids.d, label: labels.customDepth, value: customD, set: setCustomD, min: customLimits.minDepth, max: customLimits.maxDepth },
-              ].map((f) => (
-                <div key={f.id}>
-                  <label htmlFor={f.id} className="block text-sm font-semibold text-night">
-                    {f.label}
-                  </label>
-                  <input
-                    id={f.id}
-                    type="number"
-                    inputMode="numeric"
-                    min={f.min}
-                    max={f.max}
-                    step={1}
-                    value={f.value}
-                    onChange={(e) => f.set(clamp(Number(e.target.value), f.min, f.max))}
-                    className="mt-1 block w-full rounded-xl border border-field bg-white px-4 py-2.5 text-base tabular-nums focus:border-night focus:outline-none focus:ring-2 focus:ring-marigold"
-                  />
-                  <span className="mt-1 block text-xs text-muted">
-                    {fill(labels.range, { min: f.min, max: f.max })}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
         </fieldset>
 
         <div>
@@ -370,49 +370,74 @@ export function BoothPlanner({ locale, plan, boothTypes, takenSpots, labels, zon
             </span>
             {labels.step2}
           </h3>
-          <p className="mt-2 text-sm text-muted">
-            {available.length ? fill(labels.fitsCount, { n: available.length }) : labels.noFitting}
-          </p>
-          <label htmlFor={ids.spot} className="mt-3 block text-sm font-semibold text-night">
-            {labels.spotSelect}
-          </label>
-          <select
-            id={ids.spot}
-            value={selectedSpot?.id ?? ""}
-            onChange={(e) => e.target.value && choose(e.target.value)}
-            aria-describedby={shownMessage ? ids.msg : undefined}
-            className="mt-1 block w-full rounded-xl border border-field bg-white px-4 py-3 text-base focus:border-night focus:outline-none focus:ring-2 focus:ring-marigold"
-          >
-            <option value="">{labels.spotSelectPlaceholder}</option>
-            {available.map((s) => (
-              <option key={s.id} value={s.id}>
-                {spotLabel(s)}
-              </option>
-            ))}
-          </select>
-          {shownMessage && (
-            <p id={ids.msg} role="status" className="mt-2 text-sm font-semibold text-rani">
-              {shownMessage}
+          <p className="mt-2 text-sm text-muted">{stepHint}</p>
+          {options.length === 0 ? (
+            <p className="mt-3 rounded-xl bg-mist px-4 py-3 text-night">{typeId === "corner" ? labels.noCornersLeft : labels.noneLeft}</p>
+          ) : (
+            <>
+              <p className="mt-1 text-sm text-muted">{fill(labels.availableCount, { n: options.length })}</p>
+              <ul aria-labelledby={ids.step2} className="mt-3 flex flex-wrap gap-2">
+                {options.map((o) => {
+                  const on = o.ids.every((id) => selectedSet.has(id));
+                  return (
+                    <li key={o.key}>
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => choose(o.ids[0])}
+                        className={cx(
+                          "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border px-4 font-semibold tabular-nums transition-colors",
+                          on ? "border-night bg-marigold text-midnight" : "border-field bg-white text-night hover:border-night",
+                        )}
+                      >
+                        {o.label}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+          {(message || apart) && (
+            <p id={ids.msg} role="status" className="mt-3 text-sm font-semibold text-rani">
+              {message || labels.notSideBySide}
             </p>
           )}
         </div>
 
-        {/* Summary */}
+        {/* Quote */}
         <div className="on-dark rounded-[var(--radius-card)] bg-night p-6 text-white">
-          <p className="text-sm font-semibold text-marigold-soft">{labels.summaryTitle}</p>
-          <p className="mt-1 font-display text-2xl">
-            {pick(type.name, locale)}, {width} × {depth} {locale === "fr" ? "pi" : "ft"}
-          </p>
-          <p className="mt-1 text-white/80">
-            {selectedSpot ? `${selectedSpot.id}, ${where(selectedSpot)}` : labels.noSpotYet}
-          </p>
+          <h3 className="font-sans text-sm font-semibold text-marigold-soft">{labels.summaryTitle}</h3>
+          <dl className="mt-2 space-y-1">
+            <div>
+              <dt className="sr-only">{labels.step1}</dt>
+              <dd className="font-display text-2xl">{pick(type.name, locale)}</dd>
+            </div>
+            <div>
+              <dt className="sr-only">{labels.step2}</dt>
+              <dd className="text-white/80">
+                {selection.length === 0
+                  ? labels.noTableYet
+                  : complete
+                    ? listTables(selection)
+                    : fill(labels.oneMore, { tables: listTables(selection) })}
+              </dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 border-t border-white/15 pt-3">
+              <dt className="text-white/80">{labels.priceLabel}</dt>
+              <dd className="text-right">
+                <span className="block font-display text-4xl tabular-nums text-marigold-soft">{price} CAD</span>
+                <span className="text-sm text-white/70">{labels.perEvent}</span>
+              </dd>
+            </div>
+          </dl>
           <button
             type="button"
-            disabled={!selectedSpot}
-            onClick={() => selectedSpot && onReserve({ type: typeId, width, depth, spot: selectedSpot.id })}
+            disabled={!complete}
+            onClick={() => complete && onReserve({ type: typeId, tables: selection, priceCad: type.priceCad })}
             className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-marigold px-6 font-semibold text-midnight transition-colors hover:bg-marigold-hover active:bg-marigold-press disabled:cursor-not-allowed disabled:bg-white/20 disabled:text-white/70"
           >
-            {selectedSpot ? labels.reserveCta : labels.pickFirst}
+            {complete ? labels.reserveCta : labels.pickFirst}
           </button>
           <p className="mt-3 text-sm text-white/70">{labels.reserveNote}</p>
           <button

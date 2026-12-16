@@ -11,5 +11,5 @@ export type FormState = {
 export const initialFormState: FormState = { status: "idle" };
 
 export const vendorCategories = ["food", "sweets", "clothing", "jewellery", "henna", "home", "kids", "services", "other"] as const;
-export const boothSizes = ["half", "single", "double", "corner", "custom"] as const;
+export const boothSizes = ["single", "double", "corner"] as const;
 export const sponsorInterests = ["title", "stage", "booth", "inKind", "unsure"] as const;

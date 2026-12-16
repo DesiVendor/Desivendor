@@ -80,9 +80,9 @@ Push this folder to the GitHub repository connected to the Vercel project; Verce
 
 ## Booth planner (event pages)
 
-Upcoming events with `floorPlan: "hampton-dorval"` show a 3D hall and booth picker above the vendor registration form. Choosing **Reserve this booth** fills in the booth size and spot and scrolls down to the form; the spot and size are saved in Supabase (`preferred_spot`, `booth_width_ft`, `booth_depth_ft`).
+Upcoming events with `floorPlan: "hampton-dorval"` show a 3D hall and table picker above the vendor registration form, plus a bar at the top of the page to switch between the bookable events. Vendors pick a booth (one table $250, two tables $500, corner $300), see their quote, and **Reserve these tables** fills in the form and scrolls down to it. The tables and the quoted price are saved in Supabase (`booth_tables`, `quoted_price_cad`); the price is worked out on the server.
 
-- Mark spots as taken: add them to `takenSpots` in the event file, e.g. `takenSpots: ["A1", "C2"]`.
-- Move or resize spots, or change the food and kids zones: `src/content/floor-plans/hampton-dorval.ts` (feet, room centre = 0,0).
-- Booth types and sizes: `src/content/floor-plans/booth-types.ts`.
+- Record a booking: add it to `bookings` in the event file, table number to vendor name, e.g. `bookings: { "23": "Henna by Sana", "24": "Henna by Sana" }`. Booked tables show the vendor's name; everything else shows as open.
+- The table layout traced from the organizers' plan: `src/content/floor-plans/hampton-dorval.ts`. Corner pairs are in `corners`.
+- Prices and booth types: `src/content/floor-plans/booth-types.ts`.
 - The 3D view (three.js) only loads on event pages that have a planner. Browsers without WebGL get the 2D floor plan.
