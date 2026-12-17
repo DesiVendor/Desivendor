@@ -385,6 +385,7 @@ const fr: Dictionary = {
     areaHall: "Grande salle",
     areaFood: "Kiosques de nourriture",
     planTitleFood: "Plan de la salle des kiosques de nourriture",
+    prayer: "Espace de prière",
   },
   privacy: {
     title: "Politique de confidentialité",

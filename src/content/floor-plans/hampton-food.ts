@@ -21,8 +21,11 @@ export const hamptonFood: FloorPlan = {
   walls: [...t.hWall(111, []), ...t.hWall(844, []), ...t.vWall(LEFT, [[506, 732]]), ...t.vWall(1243, [])],
   innerWalls: [],
   doors: [t.leftEntrance(506, 732)],
-  // The serving counter along the front wall, and the large unnumbered table in the corner
-  fixtures: [t.rect(573, 800, 891, 840), t.rect(1097, 642, 1214, 795)],
+  // The serving counter along the front wall, and the prayer area in the corner
+  fixtures: [
+    { ...t.rect(573, 800, 891, 840), kind: "counter" },
+    { ...t.rect(1097, 642, 1214, 795), kind: "prayer" },
+  ],
   tables: [
     t.table("36", [136, 220, 225, 392], 90),
     t.table("37", [407, 174, 590, 244], 0),

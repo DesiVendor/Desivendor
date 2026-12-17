@@ -65,7 +65,7 @@ const event: DesiEvent = {
     "1": "SG TV",
     "4": "Chateau Sugar Floss",
     "7": "Henna stall",
-    // Food stall room: same layout as 6 February. Add food bookings here as they come in.
+    // Food stall room (tables 36 to 43): no food vendors signed up yet. Add them here as they come in.
   },
 };
 
