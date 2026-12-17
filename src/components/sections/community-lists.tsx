@@ -59,15 +59,15 @@ export function VendorList({ vendors, locale }: { vendors: Vendor[]; locale: Loc
 
 export function SponsorWall({ sponsors }: { sponsors: Sponsor[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
       {sponsors.map((s) => {
         const content = s.logo ? (
-          <Image src={s.logo} alt={s.name} width={240} height={120} className="h-20 w-auto max-w-full object-contain" />
+          <Image src={s.logo} alt={s.name} width={320} height={320} sizes="200px" className="h-24 w-auto max-w-full object-contain sm:h-32" />
         ) : (
           <span className="font-display font-bold tracking-[-0.02em] text-xl text-night">{s.name}</span>
         );
         return (
-          <li key={s.slug} className="flex h-36 items-center justify-center rounded-[var(--radius-card)] border border-line bg-white p-6">
+          <li key={s.slug} className="flex h-36 items-center justify-center rounded-[var(--radius-card)] border border-line bg-white p-5 sm:h-48 sm:p-6">
             {s.website ? (
               <a href={s.website} rel="noopener" className="flex h-full w-full items-center justify-center">
                 {content}

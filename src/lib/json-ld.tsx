@@ -21,7 +21,7 @@ export function organizationJsonLd(locale: Locale) {
     "@type": "Organization",
     name: site.name,
     url: new URL(href(locale), site.url).toString(),
-    logo: new URL("/brand/logo-mark.svg", site.url).toString(),
+    logo: new URL("/brand/logo-512.png", site.url).toString(),
     description: getDictionary(locale).meta.description,
     email: site.email,
     telephone: site.phone,

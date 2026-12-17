@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
 }
 
 const featuredTypes: EventType[] = ["ramadan", "chandRaat", "eidFitr", "eidAdha", "funfair", "fundraising"];
-const HERO_IMAGE = "/events/eid-mela-2024/bazaar-floor-wide.jpg";
+const HERO_IMAGE = "/moments/hosts-on-stage.jpg";
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const locale = await resolveLocale(params);
@@ -64,7 +64,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           fill
           priority
           sizes="100vw"
-          className="-z-20 object-cover object-[65%_30%]"
+          className="-z-20 object-cover object-[60%_20%]"
         />
         <div aria-hidden="true" className="hero-ledge absolute inset-0 -z-10" />
         <Container className="flex min-h-[min(calc(100svh-4.5rem),56rem)] flex-col justify-end pb-8 pt-24 lg:pb-10">

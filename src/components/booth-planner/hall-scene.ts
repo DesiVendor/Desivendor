@@ -435,6 +435,22 @@ function buildRoom(kit: Kit, plan: FloorPlan, labels: SceneLabels): Room {
       ctx.font = "700 120px Georgia, serif";
       ctx.fillText("Desi Vendors", 512, 880);
     });
+    // Swap in the official badge once it loads; the drawn mark stands in until then.
+    const badge = new Image();
+    badge.onload = () => {
+      const canvas = tex.image as HTMLCanvasElement;
+      const ctx = canvas.getContext("2d")!;
+      ctx.clearRect(0, 0, 1024, 1024);
+      ctx.globalAlpha = 0.92;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(512, 512, 480, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(badge, 32, 32, 960, 960);
+      ctx.restore();
+      tex.needsUpdate = true;
+    };
+    badge.src = "/brand/logo-512.png";
     const decal = kit.plane(L.size, L.size, tex, true);
     decal.rotation.x = -Math.PI / 2;
     decal.position.set(L.x, 0.04, L.z);
