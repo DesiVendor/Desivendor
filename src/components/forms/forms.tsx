@@ -139,7 +139,7 @@ export function VendorRegistrationForm({
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-marigold bg-marigold-soft/40 px-5 py-4">
               <p>
                 <span className="block text-sm font-semibold text-marigold-text">{boothLabels.title}</span>
-                <span className="font-display text-xl text-night">{booth.summary}</span>
+                <span className="font-display font-bold tracking-[-0.02em] text-xl text-night">{booth.summary}</span>
               </p>
               <a href={boothLabels.changeHref} className="font-semibold text-night underline underline-offset-4">
                 {boothLabels.change}

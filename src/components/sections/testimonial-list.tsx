@@ -9,7 +9,7 @@ export function TestimonialList({ items, locale }: { items: Testimonial[]; local
       {items.map((item, i) => (
         <li key={i}>
           <figure className="flex h-full flex-col border-l-4 border-marigold pl-6">
-            <blockquote className="flex-1 font-display text-2xl leading-snug text-night">
+            <blockquote className="flex-1 font-display font-bold tracking-[-0.02em] text-2xl leading-snug text-night">
               <p>“{pick(item.quote, locale)}”</p>
             </blockquote>
             <figcaption className="mt-5">

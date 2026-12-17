@@ -3,7 +3,7 @@ import Image from "next/image";
 import { pick } from "@/i18n/config";
 import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
 import { href, pageMetadata } from "@/lib/site-helpers";
-import { ButtonLink, Crescent, PageHeader, Section } from "@/components/ui/primitives";
+import { ButtonLink, Container, Crescent, PageHeader, Section } from "@/components/ui/primitives";
 
 const STORY_PHOTO = {
   src: "/events/eid-mela-2024/bazaar-floor.jpg",
@@ -31,7 +31,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       <Section aria-labelledby="story">
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
           <div>
-            <h2 id="story" className="text-4xl text-night sm:text-5xl">
+            <h2 id="story" className="text-section text-night">
               {t.about.storyTitle}
             </h2>
             <div className="prose-desi mt-6 text-ink/90">
@@ -56,39 +56,39 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
         </div>
       </Section>
 
-      {/* Mission and vision side by side, framed by the arch */}
-      <Section tone="mist">
-        <div className="grid gap-8 md:grid-cols-2">
+      {/* Mission and vision as two statements on the night band */}
+      <section className="on-dark section-s bg-night text-white">
+        <Container>
           {[
-            { id: "mission", title: t.about.missionTitle, body: t.about.mission, dark: true },
-            { id: "vision", title: t.about.visionTitle, body: t.about.vision, dark: false },
-          ].map((block) => (
+            { id: "mission", title: t.about.missionTitle, body: t.about.mission },
+            { id: "vision", title: t.about.visionTitle, body: t.about.vision },
+          ].map((block, i) => (
             <section
               key={block.id}
               aria-labelledby={block.id}
-              className={`arch px-8 pb-12 pt-28 sm:px-12 ${block.dark ? "night-sky on-dark text-white" : "bg-marigold-soft text-night"}`}
+              className={`grid gap-4 py-10 lg:grid-cols-12 lg:gap-8 ${i ? "border-t border-white/20" : ""}`}
             >
-              <Crescent className={`mx-auto mb-6 h-10 w-10 ${block.dark ? "text-marigold" : "text-night"}`} />
-              <h2 id={block.id} className="text-center text-4xl">
+              <h2 id={block.id} className="flex items-center gap-3 text-title text-marigold-soft lg:col-span-3">
+                <Crescent className="h-6 w-6 shrink-0 text-marigold" />
                 {block.title}
               </h2>
-              <p className={`mt-5 text-center text-lg leading-relaxed ${block.dark ? "text-white/85" : "text-night/85"}`}>
+              <p className="text-[clamp(1.375rem,1.6vw+0.75rem,2.125rem)] font-semibold leading-snug tracking-[-0.015em] lg:col-span-9">
                 {block.body}
               </p>
             </section>
           ))}
-        </div>
-      </Section>
+        </Container>
+      </section>
 
       {/* A real sequence, so it is numbered */}
       <Section aria-labelledby="how">
-        <h2 id="how" className="text-4xl text-night sm:text-5xl">
+        <h2 id="how" className="text-section text-night">
           {t.about.howTitle}
         </h2>
         <ol className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {t.about.howSteps.map((step, i) => (
             <li key={step.title} className="relative">
-              <span aria-hidden="true" className="font-display text-6xl leading-none text-marigold">
+              <span aria-hidden="true" className="num text-6xl font-bold leading-none tracking-[-0.04em] text-marigold-text">
                 {i + 1}
               </span>
               <h3 className="mt-3 font-sans text-xl font-semibold text-night">{step.title}</h3>
@@ -99,7 +99,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
       </Section>
 
       <Section tone="mist" aria-labelledby="values">
-        <h2 id="values" className="text-4xl text-night sm:text-5xl">
+        <h2 id="values" className="text-section text-night">
           {t.about.valuesTitle}
         </h2>
         <ul className="mt-10 grid gap-8 md:grid-cols-3">

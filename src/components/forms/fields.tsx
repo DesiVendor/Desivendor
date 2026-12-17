@@ -153,7 +153,7 @@ export function CheckboxGroup({
                 className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-night)]"
               />
               <span>
-                <span className="block font-medium text-ink">{o.label}</span>
+                <span className="block font-semibold text-ink">{o.label}</span>
                 {o.detail && <span className="block text-sm text-muted">{o.detail}</span>}
               </span>
             </label>

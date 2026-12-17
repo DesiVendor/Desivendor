@@ -44,6 +44,7 @@ const fr: Dictionary = {
     playVideo: "Lire la vidéo : {title}",
     admission: "Admission",
     freeEntry: "Entrée gratuite",
+    tablePrice: "Prix d’une table d’exposant",
     whatsapp: "Écrire sur WhatsApp",
     poweredBy: "Géré par CanWay Traders",
   },
@@ -86,6 +87,7 @@ const fr: Dictionary = {
     ctaTitle: "Participez au prochain bazar",
     ctaBody: "Réservez une table pour votre entreprise, ou présentez votre marque à notre communauté comme commanditaire.",
     nextEventShort: "Prochain bazar",
+    fromPrice: "Tables à partir de {price}",
     testimonialsTitle: "Ce qu’on dit de nous",
   },
   eventTypes: {

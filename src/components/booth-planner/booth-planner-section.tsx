@@ -75,13 +75,13 @@ export function BoothPlannerSection({
   return (
     <>
       {plan && (
-        <section id="plan" aria-labelledby="plan-title" className="scroll-mt-24 border-t border-line bg-white py-16 sm:py-24">
-          <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <section id="plan" aria-labelledby="plan-title" className="section-m scroll-mt-24 border-t border-line bg-paper">
+          <div className="container-desi">
             <div className="max-w-3xl">
-              <h2 id="plan-title" className="text-4xl leading-tight text-night sm:text-5xl">
+              <h2 id="plan-title" className="text-section text-night">
                 {headings.planner}
               </h2>
-              <p className="mt-4 text-lg leading-relaxed text-ink/85">{headings.plannerIntro}</p>
+              <p className="mt-5 text-lead text-ink/85">{headings.plannerIntro}</p>
               <p className="mt-2 text-sm text-muted">{headings.disclaimer}</p>
             </div>
             <div className="mt-10">
@@ -108,14 +108,18 @@ export function BoothPlannerSection({
         id="register"
         ref={formRef}
         aria-labelledby="register-title"
-        className="scroll-mt-20 bg-mist py-16 sm:py-24"
+        className="section-m scroll-mt-20 border-t border-line bg-mist"
       >
-        <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8">
-          <h2 id="register-title" className="text-4xl leading-tight text-night sm:text-5xl">
-            {headings.form}
-          </h2>
-          <p className="mt-4 text-lg leading-relaxed text-ink/85">{headings.formIntro}</p>
-          <div className="mt-10 rounded-[var(--radius-card)] bg-white p-6 shadow-card sm:p-10">
+        <div className="container-desi grid gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-4">
+            <div className="lg:sticky lg:top-28">
+              <h2 id="register-title" className="text-section text-night">
+                {headings.form}
+              </h2>
+              <p className="mt-5 text-lead text-ink/85">{headings.formIntro}</p>
+            </div>
+          </div>
+          <div className="border-t-4 border-marigold pt-8 lg:col-span-7 lg:col-start-6">
             <VendorRegistrationForm
               locale={locale}
               labels={formLabels}

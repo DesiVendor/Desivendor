@@ -31,7 +31,7 @@ export function LogoMarquee({ vendors, label }: { vendors: Vendor[]; label: stri
             className="h-24 w-24 object-contain"
           />
         ) : (
-          <span className="text-center font-display text-xl leading-tight text-night">{v.name}</span>
+          <span className="text-center font-display font-bold tracking-[-0.02em] text-xl leading-tight text-night">{v.name}</span>
         );
         return (
           <li

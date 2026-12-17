@@ -1,6 +1,9 @@
 import localFont from "next/font/local";
 
-/** Rozha One: a high-contrast display face with roots in Devanagari poster lettering. */
+/**
+ * Rozha One: a high-contrast display face with roots in Devanagari poster lettering.
+ * Kept for one role only, the "Desi Vendors" wordmark, where it carries the brand.
+ */
 export const rozha = localFont({
   src: "../fonts/RozhaOne-Latin.woff2",
   weight: "400",
@@ -9,12 +12,13 @@ export const rozha = localFont({
   variable: "--font-rozha",
 });
 
-/** Figtree: a friendly, very legible sans for everything else. */
-export const figtree = localFont({
-  src: [
-    { path: "../fonts/Figtree-Latin.woff2", weight: "300 900", style: "normal" },
-    { path: "../fonts/Figtree-Latin-Italic.woff2", weight: "300 900", style: "italic" },
-  ],
+/**
+ * Rethink Sans: one variable grotesk for headings and text, open and clear at
+ * every size, in the spirit of the system faces on Apple and Google products.
+ */
+export const rethink = localFont({
+  src: [{ path: "../fonts/RethinkSans-Latin.woff2", weight: "400 800", style: "normal" }],
   display: "swap",
-  variable: "--font-figtree",
+  variable: "--font-rethink",
+  adjustFontFallback: "Arial",
 });

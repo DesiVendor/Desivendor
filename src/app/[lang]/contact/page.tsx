@@ -30,12 +30,12 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
     <>
       <PageHeader title={t.contact.title} intro={t.contact.intro} />
       <Section>
-        <div className="grid gap-14 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <h2 className="font-sans text-xl font-semibold text-night">{t.contact.social}</h2>
-            <ul className="mt-6 space-y-5">
+        <div className="grid gap-14 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-5">
+            <h2 className="text-section text-night">{t.contact.social}</h2>
+            <ul className="mt-6 border-t border-line">
               {channels.map(({ icon: Icon, label, value, href: link }) => (
-                <li key={label} className="flex items-start gap-4">
+                <li key={label} className="flex items-start gap-4 border-b border-line py-4">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-night text-marigold">
                     <Icon className="h-5 w-5" />
                   </span>
@@ -53,7 +53,7 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
               ))}
             </ul>
 
-            <div className="mt-10 space-y-4 rounded-[var(--radius-card)] bg-mist p-6">
+            <div className="mt-10 space-y-4 border-l-4 border-marigold pl-5">
               <p>
                 <span className="block font-semibold text-night">{t.contact.vendorShortcut}</span>
                 <Link href={href(locale, "/vendors/register")} className="text-night underline underline-offset-4">
@@ -69,8 +69,8 @@ export default async function ContactPage({ params }: PageProps<"/[lang]/contact
             </div>
           </div>
 
-          <div>
-            <h2 className="text-3xl text-night">{t.contact.formTitle}</h2>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <h2 className="text-section text-night">{t.contact.formTitle}</h2>
             <div className="mt-6">
               <ContactForm locale={locale} labels={t.form} />
             </div>

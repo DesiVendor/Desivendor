@@ -34,7 +34,7 @@ export default async function SponsorsPage({ params }: PageProps<"/[lang]/sponso
       <Section tone="mist" aria-labelledby="benefits">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <h2 id="benefits" className="text-4xl leading-tight text-night sm:text-5xl">
+            <h2 id="benefits" className="text-section text-night">
               {t.sponsors.becomeTitle}
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-muted">{t.sponsors.becomeBody}</p>

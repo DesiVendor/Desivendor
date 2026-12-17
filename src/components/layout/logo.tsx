@@ -29,24 +29,22 @@ export function Logo({
   className,
 }: {
   tone?: "dark" | "light";
-  tagline: string;
+  /** Shown under the wordmark; the header leaves it out to keep the bar to one line. */
+  tagline?: string;
   className?: string;
 }) {
   return (
     <span className={cx("inline-flex items-center gap-3", className)}>
-      <LogoMark className="h-11 w-11 shrink-0" />
+      <LogoMark className="h-10 w-10 shrink-0" />
       <span className="flex flex-col leading-none">
-        <span className={cx("font-display text-2xl", tone === "light" ? "text-white" : "text-night")}>
+        <span className={cx("font-wordmark text-2xl", tone === "light" ? "text-white" : "text-night")}>
           Desi Vendors
         </span>
-        <span
-          className={cx(
-            "mt-1 text-[0.72rem] font-medium tracking-wide",
-            tone === "light" ? "text-marigold-soft" : "text-marigold-text",
-          )}
-        >
-          {tagline}
-        </span>
+        {tagline && (
+          <span className={cx("mt-1.5 text-sm", tone === "light" ? "text-marigold-soft" : "text-marigold-text")}>
+            {tagline}
+          </span>
+        )}
       </span>
     </span>
   );

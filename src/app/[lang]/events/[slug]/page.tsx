@@ -8,7 +8,7 @@ import { allEvents, getEventBySlug, getEventStatus, getEvents } from "@/content/
 import { getSponsors, getVendors } from "@/content/community";
 import { formatEventDate, formatTime, href, mapsUrl, pageMetadata } from "@/lib/site-helpers";
 import { eventJsonLd, JsonLd } from "@/lib/json-ld";
-import { ButtonLink, Container, EmptyState, Section } from "@/components/ui/primitives";
+import { ButtonLink, Container, Crescent, EmptyState, Section } from "@/components/ui/primitives";
 import { EventArch } from "@/components/events/event-card";
 import { SponsorWall, VendorList } from "@/components/sections/community-lists";
 import { PhotoGallery } from "@/components/sections/photo-gallery";
@@ -66,24 +66,44 @@ export default async function EventPage({ params }: Props) {
   return (
     <>
       <EventSwitcher events={bookable} currentSlug={event.slug} locale={locale} label={t.planner.eventSwitch} />
-      <header className="night-sky on-dark text-white">
-        <Container className="grid items-end gap-10 py-14 sm:py-20 lg:grid-cols-[1.3fr_0.7fr]">
-          <div>
-            <Link href={href(locale, "/events")} className="text-sm font-semibold text-marigold-soft underline underline-offset-4">
+      {/* Stage: the poster in its arch beside the facts a visitor needs, and the way to take part */}
+      <header className="bg-paper">
+        <Container className="grid gap-12 pb-16 pt-10 lg:grid-cols-12 lg:items-center lg:gap-8 lg:pb-16 lg:pt-10">
+          <figure className="mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-[28rem] lg:pr-6">
+            <div className="relative">
+              <div className="arch absolute -inset-2 bg-marigold" aria-hidden="true" />
+              <EventArch
+                event={event}
+                locale={locale}
+                tone={status}
+                className="relative bg-midnight"
+                sizes="(min-width: 1024px) 34vw, 384px"
+              />
+            </div>
+            {event.cover?.credit && <figcaption className="mt-3 text-center text-sm text-muted">{event.cover.credit}</figcaption>}
+          </figure>
+
+          <div className="lg:col-span-7">
+            <Link
+              href={href(locale, "/events")}
+              className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-night underline decoration-marigold decoration-2 underline-offset-4"
+            >
               {t.common.backToEvents}
             </Link>
-            <h1 className="mt-6 text-4xl leading-tight sm:text-5xl lg:text-6xl">{pick(event.title, locale)}</h1>
+            <h1 className="mt-3 max-w-[24ch] text-display-s text-night">{pick(event.title, locale)}</h1>
 
-            <dl className="mt-8 space-y-4 text-lg">
-              <div className="flex items-start gap-3">
+            <dl className="mt-6 border-t border-line text-lg">
+              <div className="flex items-start gap-4 border-b border-line py-3">
                 <dt>
-                  <CalendarIcon className="mt-1 h-6 w-6 text-marigold" />
+                  <CalendarIcon className="mt-0.5 h-6 w-6 text-marigold-text" />
                   <span className="sr-only">{t.common.date}</span>
                 </dt>
                 <dd>
-                  <span className="block">{event.date ? formatEventDate(event.date, locale) : t.common.dateTba}</span>
+                  <span className="block font-semibold text-night">
+                    {event.date ? formatEventDate(event.date, locale) : t.common.dateTba}
+                  </span>
                   {event.startTime && (
-                    <span className="block text-white/80">
+                    <span className="block text-muted">
                       {event.endTime
                         ? fill(t.common.timeRange, { from: formatTime(event.startTime, locale), to: formatTime(event.endTime, locale) })
                         : formatTime(event.startTime, locale)}
@@ -91,84 +111,85 @@ export default async function EventPage({ params }: Props) {
                   )}
                 </dd>
               </div>
-              {event.freeEntry && (
-                <div className="flex items-start gap-3">
-                  <dt>
-                    <TicketIcon className="mt-1 h-6 w-6 text-marigold" />
-                    <span className="sr-only">{t.common.admission}</span>
-                  </dt>
-                  <dd>{t.common.freeEntry}</dd>
-                </div>
-              )}
               {event.venue && (
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-4 border-b border-line py-3">
                   <dt>
-                    <PinIcon className="mt-1 h-6 w-6 text-marigold" />
+                    <PinIcon className="mt-0.5 h-6 w-6 text-marigold-text" />
                     <span className="sr-only">{t.common.venue}</span>
                   </dt>
                   <dd>
-                    <span className="block font-semibold">{event.venue.name}</span>
-                    {event.venue.address && <span className="block text-white/80">{event.venue.address}</span>}
-                    <span className="block text-white/80">{event.venue.city}</span>
-                    <a href={mapsUrl(venueQuery)} className="mt-1 inline-block text-base text-marigold-soft underline underline-offset-4">
+                    <span className="block font-semibold text-night">{event.venue.name}</span>
+                    <span className="block text-muted">
+                      {event.venue.address ? `${event.venue.address}, ` : ""}
+                      {event.venue.city}
+                    </span>
+                    <a
+                      href={mapsUrl(venueQuery)}
+                      className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-night underline decoration-marigold decoration-2 underline-offset-4"
+                    >
                       {t.common.addToMaps}
                     </a>
                   </dd>
                 </div>
               )}
+              {event.freeEntry && (
+                <div className="flex items-start gap-4 border-b border-line py-3">
+                  <dt>
+                    <TicketIcon className="mt-0.5 h-6 w-6 text-marigold-text" />
+                    <span className="sr-only">{t.common.admission}</span>
+                  </dt>
+                  <dd className="font-semibold text-night">{t.common.freeEntry}</dd>
+                </div>
+              )}
             </dl>
-          </div>
-          <figure className="mx-auto w-full max-w-xs">
-            <div className="relative">
-              <div className="arch absolute -inset-2 bg-marigold" aria-hidden="true" />
-              <EventArch event={event} locale={locale} tone={status} className="relative bg-midnight" sizes="320px" />
-            </div>
-            {event.cover?.credit && (
-              <figcaption className="mt-3 text-center text-xs text-white/60">{event.cover.credit}</figcaption>
+
+            {status === "upcoming" && (
+              <section className="mt-6" aria-labelledby="participate">
+                <h2 id="participate" className="text-title text-night">
+                  {t.events.participateTitle}
+                </h2>
+                <p className="mt-2 text-muted">{t.events.participateBody}</p>
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <ButtonLink href={canRegister ? (plan ? "#plan" : "#register") : `${href(locale, "/vendors/register")}?event=${event.slug}`}>
+                    {plan && canRegister ? t.events.planBoothCta : t.events.participateCta}
+                  </ButtonLink>
+                  <Link
+                    href={`${href(locale, "/sponsors/become")}?event=${event.slug}`}
+                    className="inline-flex min-h-12 items-center px-2 font-semibold text-night underline decoration-marigold decoration-2 underline-offset-[6px]"
+                  >
+                    {t.events.sponsorCta}
+                  </Link>
+                </div>
+              </section>
             )}
-          </figure>
+          </div>
         </Container>
       </header>
 
-      <Section>
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_0.6fr]">
-          <div className="prose-desi text-ink/90">
-            {description.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
+      {(description.length > 0 || highlights.length > 0) && (
+        <Section tone="mist">
+          <div className="grid gap-12 lg:grid-cols-12">
+            <div className="prose-desi text-ink/90 lg:col-span-7">
+              {description.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
             {highlights.length > 0 && (
-              <>
-                <h2 className="mt-10 text-3xl text-night">{t.events.highlights}</h2>
-                <ul className="mt-4 list-disc space-y-2 pl-5 marker:text-marigold">
+              <div className="lg:col-span-5">
+                <h2 className="text-section text-night">{t.events.highlights}</h2>
+                <ul className="mt-6 border-t border-line">
                   {highlights.map((h) => (
-                    <li key={h}>{h}</li>
+                    <li key={h} className="flex gap-4 border-b border-line py-4">
+                      <Crescent className="mt-1 h-5 w-5 shrink-0 text-marigold" />
+                      <span>{h}</span>
+                    </li>
                   ))}
                 </ul>
-              </>
+              </div>
             )}
           </div>
-
-          {status === "upcoming" && (
-            <aside aria-labelledby="participate" className="arch self-start bg-marigold-soft px-8 pb-10 pt-24 text-center">
-              <h2 id="participate" className="text-3xl leading-tight text-night">
-                {t.events.participateTitle}
-              </h2>
-              <p className="mt-3 text-night/85">{t.events.participateBody}</p>
-              <div className="mt-6 flex flex-col gap-3">
-                <ButtonLink href={canRegister ? (plan ? "#plan" : "#register") : `${href(locale, "/vendors/register")}?event=${event.slug}`} variant="secondary">
-                  {plan && canRegister ? t.events.planBoothCta : t.events.participateCta}
-                </ButtonLink>
-                <Link
-                  href={`${href(locale, "/sponsors/become")}?event=${event.slug}`}
-                  className="font-semibold text-night underline underline-offset-4"
-                >
-                  {t.events.sponsorCta}
-                </Link>
-              </div>
-            </aside>
-          )}
-        </div>
-      </Section>
+        </Section>
+      )}
 
       {canRegister && (
         <BoothPlannerSection
@@ -210,7 +231,7 @@ export default async function EventPage({ params }: Props) {
         <Section aria-labelledby="event-video">
           <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <div>
-              <h2 id="event-video" className="text-4xl text-night">
+              <h2 id="event-video" className="text-section text-night">
                 {t.events.videoTitle}
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-ink/85">{t.events.videoBody}</p>
@@ -226,7 +247,7 @@ export default async function EventPage({ params }: Props) {
 
       {status === "past" && (event.photos?.length || !event.video) && (
         <Section tone="mist" aria-labelledby="photos">
-          <h2 id="photos" className="text-4xl text-night">
+          <h2 id="photos" className="text-section text-night">
             {t.events.galleryTitle}
           </h2>
           <div className="mt-8">
@@ -244,7 +265,7 @@ export default async function EventPage({ params }: Props) {
 
       {vendors.length > 0 && (
         <Section aria-labelledby="event-vendors">
-          <h2 id="event-vendors" className="text-4xl text-night">
+          <h2 id="event-vendors" className="text-section text-night">
             {t.events.vendorsAtEvent}
           </h2>
           <div className="mt-8">
@@ -255,7 +276,7 @@ export default async function EventPage({ params }: Props) {
 
       {sponsors.length > 0 && (
         <Section tone="mist" aria-labelledby="event-sponsors">
-          <h2 id="event-sponsors" className="text-4xl text-night">
+          <h2 id="event-sponsors" className="text-section text-night">
             {t.events.sponsorsOfEvent}
           </h2>
           <div className="mt-8">

@@ -333,7 +333,7 @@ export function BoothPlanner({ locale, plans, boothTypes: allTypes, bookings, ev
               <div ref={mountRef} className="absolute inset-0" aria-hidden="true" />
               {!sceneReady && <div className="absolute inset-0 flex items-center justify-center text-muted">{labels.loading3d}</div>}
               {hoverTable && (
-                <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-night shadow-float">
+                <div className="pointer-events-none absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-night shadow-float">
                   {tableLabel(hoverTable)}
                 </div>
               )}
@@ -371,7 +371,7 @@ export function BoothPlanner({ locale, plans, boothTypes: allTypes, bookings, ev
       {/* Controls */}
       <div className="min-w-0 space-y-8">
         <fieldset>
-          <legend className="flex items-center gap-3 font-display text-2xl text-night">
+          <legend className="flex items-center gap-3 font-display font-bold tracking-[-0.02em] text-2xl text-night">
             <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-night font-sans text-base font-bold text-white">
               1
             </span>
@@ -413,7 +413,7 @@ export function BoothPlanner({ locale, plans, boothTypes: allTypes, bookings, ev
         </fieldset>
 
         <div>
-          <h3 id={ids.step2} className="flex items-center gap-3 font-display text-2xl text-night">
+          <h3 id={ids.step2} className="flex items-center gap-3 font-display font-bold tracking-[-0.02em] text-2xl text-night">
             <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-night font-sans text-base font-bold text-white">
               2
             </span>
@@ -460,7 +460,7 @@ export function BoothPlanner({ locale, plans, boothTypes: allTypes, bookings, ev
           <dl className="mt-2 space-y-1">
             <div>
               <dt className="sr-only">{labels.step1}</dt>
-              <dd className="font-display text-2xl">{pick(type.name, locale)}</dd>
+              <dd className="font-display font-bold tracking-[-0.02em] text-2xl">{pick(type.name, locale)}</dd>
             </div>
             <div>
               <dt className="sr-only">{labels.step2}</dt>
@@ -475,7 +475,7 @@ export function BoothPlanner({ locale, plans, boothTypes: allTypes, bookings, ev
             <div className="flex items-baseline justify-between gap-4 border-t border-white/15 pt-3">
               <dt className="text-white/80">{labels.priceLabel}</dt>
               <dd className="text-right">
-                <span className="block font-display text-4xl tabular-nums text-marigold-soft">{price} CAD</span>
+                <span className="block font-display font-bold tracking-[-0.02em] text-4xl tabular-nums text-marigold-soft">{price} CAD</span>
                 <span className="text-sm text-white/70">{labels.perEvent}</span>
               </dd>
             </div>
