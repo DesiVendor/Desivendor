@@ -410,10 +410,16 @@ const fr: Dictionary = {
         text: "Vous pouvez demander en tout temps à consulter, corriger ou supprimer vos renseignements en écrivant à desivendor@gmail.com. La personne responsable de la protection des renseignements personnels chez Desi Vendors peut être jointe à la même adresse.",
       },
       {
-        heading: "Témoins (cookies)",
-        text: "Ce site n’utilise aucun témoin publicitaire ou de suivi.",
+        heading: "Mesure d’audience et témoins (cookies)",
+        text: "Si vous l’acceptez, nous utilisons Google Analytics pour compter les visites et voir quelles pages sont utiles, afin d’améliorer le site. Il dépose des témoins et transmet à Google des renseignements comme les pages consultées, votre emplacement approximatif et votre type d’appareil. Google Analytics ne conserve pas votre adresse IP. Il reste désactivé tant que vous n’avez pas choisi Accepter, et vous pouvez changer d’avis en tout temps avec le lien Paramètres des témoins au bas de chaque page. Nous n’utilisons aucun témoin publicitaire.",
       },
     ],
+  },
+  consent: {
+    text: "Pouvons-nous utiliser les témoins de Google Analytics pour voir comment le site est utilisé? Rien n’est suivi sans votre accord.",
+    accept: "Accepter",
+    decline: "Non merci",
+    settings: "Paramètres des témoins",
   },
   footer: {
     about:

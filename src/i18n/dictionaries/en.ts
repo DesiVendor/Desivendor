@@ -408,10 +408,16 @@ const en = {
         text: "You can ask to see, correct or delete your information at any time by emailing desivendor@gmail.com. The person responsible for personal information at Desi Vendors can be reached at the same address.",
       },
       {
-        heading: "Cookies",
-        text: "This website does not use advertising or tracking cookies.",
+        heading: "Analytics and cookies",
+        text: "If you allow it, we use Google Analytics to count visits and see which pages are useful, so we can improve the site. It sets cookies and sends Google information such as the pages you view, your approximate location and your device type. Google Analytics does not store your IP address. It is off until you choose Allow, and you can change your choice at any time with the Cookie settings link at the bottom of every page. We do not use advertising cookies.",
       },
     ],
+  },
+  consent: {
+    text: "May we use Google Analytics cookies to see how the site is used? Nothing is tracked unless you allow it.",
+    accept: "Allow",
+    decline: "No thanks",
+    settings: "Cookie settings",
   },
   footer: {
     about:

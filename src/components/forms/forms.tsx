@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
 import { submitContactMessage, submitSponsorInquiry, submitVendorRegistration } from "@/app/actions";
 import {
@@ -24,6 +25,7 @@ function FormFrame({
   labels,
   submitLabel,
   successMessage,
+  trackAs,
   children,
 }: {
   action: Action;
@@ -31,6 +33,8 @@ function FormFrame({
   labels: FormLabels;
   submitLabel: string;
   successMessage: string;
+  /** Reported to Analytics as a lead when the form goes through. */
+  trackAs: "vendor_registration" | "sponsor_inquiry" | "contact_message";
   children: (state: FormState) => ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
@@ -38,7 +42,8 @@ function FormFrame({
 
   useEffect(() => {
     if (state.status !== "idle") statusRef.current?.focus();
-  }, [state]);
+    if (state.status === "success") track("generate_lead", { form: trackAs });
+  }, [state, trackAs]);
 
   if (state.status === "success") {
     return (
@@ -132,6 +137,7 @@ export function VendorRegistrationForm({
       labels={labels}
       submitLabel={labels.submitVendor}
       successMessage={labels.successVendor}
+      trackAs="vendor_registration"
     >
       {(s) => (
         <>
@@ -209,6 +215,7 @@ export function SponsorInquiryForm({
       labels={labels}
       submitLabel={labels.submitSponsor}
       successMessage={labels.successSponsor}
+      trackAs="sponsor_inquiry"
     >
       {(s) => (
         <>
@@ -253,6 +260,7 @@ export function ContactForm({ locale, labels }: { locale: string; labels: FormLa
       labels={labels}
       submitLabel={labels.submitContact}
       successMessage={labels.successContact}
+      trackAs="contact_message"
     >
       {(s) => (
         <>

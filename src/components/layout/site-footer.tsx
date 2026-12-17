@@ -1,3 +1,4 @@
+import { ConsentSettingsLink } from "@/components/analytics/analytics";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -73,9 +74,12 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         <p>
           © {site.name}, {t.contact.locationValue}
         </p>
-        <Link href={href(locale, "/privacy")} className="underline-offset-4 hover:text-white hover:underline">
-          {t.footer.privacy}
-        </Link>
+        <span className="flex flex-wrap gap-x-6 gap-y-2">
+          <Link href={href(locale, "/privacy")} className="underline-offset-4 hover:text-white hover:underline">
+            {t.footer.privacy}
+          </Link>
+          <ConsentSettingsLink label={t.consent.settings} />
+        </span>
       </Container>
     </footer>
   );
