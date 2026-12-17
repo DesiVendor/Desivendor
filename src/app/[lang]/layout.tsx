@@ -11,6 +11,7 @@ import { Logo } from "@/components/layout/logo";
 import { ArchClipDefs } from "@/components/ui/primitives";
 import { JsonLd, organizationJsonLd } from "@/lib/json-ld";
 import { WhatsAppIcon } from "@/components/ui/icons";
+import { Analytics } from "@/components/analytics/analytics";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -71,6 +72,15 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           {children}
         </main>
         <SiteFooter locale={locale} />
+        <Analytics
+          labels={{
+            text: t.consent.text,
+            accept: t.consent.accept,
+            decline: t.consent.decline,
+            policy: t.footer.privacy,
+            policyHref: href(locale, "/privacy"),
+          }}
+        />
         <a
           href={site.whatsapp}
           rel="noopener"
