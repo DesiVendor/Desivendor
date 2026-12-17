@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "../globals.css";
-import { figtree, rozha } from "../fonts";
+import { rethink, rozha } from "../fonts";
 import { locales, localeNames, localeTags, type Locale } from "@/i18n/config";
 import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
 import { site } from "@/content/site";
@@ -40,17 +40,17 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const other: Locale = locale === "en" ? "fr" : "en";
 
   const navItems = [
-    { href: href(locale, "/about"), label: t.nav.about },
+    // Events first: it is why most people come. Testimonials live in the footer.
     { href: href(locale, "/events"), label: t.nav.events },
     { href: href(locale, "/vendors"), label: t.nav.vendors },
     { href: href(locale, "/sponsors"), label: t.nav.sponsors },
     { href: href(locale, "/gallery"), label: t.nav.gallery },
-    { href: href(locale, "/testimonials"), label: t.nav.testimonials },
+    { href: href(locale, "/about"), label: t.nav.about },
     { href: href(locale, "/contact"), label: t.nav.contact },
   ];
 
   return (
-    <html lang={localeTags[locale]} className={`${rozha.variable} ${figtree.variable} overflow-x-clip`}>
+    <html lang={localeTags[locale]} className={`${rozha.variable} ${rethink.variable} overflow-x-clip`}>
       <body className="flex min-h-dvh flex-col overflow-x-clip antialiased">
         <a
           href="#main"
@@ -60,7 +60,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         </a>
         <ArchClipDefs />
         <SiteHeader
-          logo={<Logo tagline={t.meta.tagline} />}
+          logo={<Logo />}
           homeHref={href(locale)}
           items={navItems}
           cta={{ href: href(locale, "/vendors/register"), label: t.nav.becomeVendor }}
@@ -74,10 +74,11 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <a
           href={site.whatsapp}
           rel="noopener"
-          className="fixed bottom-5 right-5 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-4 font-semibold text-night shadow-float ring-1 ring-line transition-transform hover:-translate-y-0.5 sm:px-5"
+          title={t.common.whatsapp}
+          className="fixed bottom-5 right-5 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-paper shadow-float transition-transform duration-[var(--dur-micro)] hover:-translate-y-0.5"
         >
-          <WhatsAppIcon className="h-6 w-6 text-whatsapp" />
-          <span className="max-sm:sr-only">{t.common.whatsapp}</span>
+          <WhatsAppIcon className="h-7 w-7" />
+          <span className="sr-only">{t.common.whatsapp}</span>
         </a>
         <JsonLd data={organizationJsonLd(locale)} />
       </body>

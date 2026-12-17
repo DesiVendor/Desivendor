@@ -1,6 +1,42 @@
 [
  {
   "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "Marquee Hero",
+  "theme": "brand",
+  "axes": "light/grotesk-sans/warm",
+  "hero": "Ledge",
+  "nav": "edge-aligned",
+  "footer": "mast",
+  "imagery": "own photos",
+  "photos": [],
+  "entry": "none",
+  "fingerprint": "721ea4",
+  "sections": [
+   "Ledge hero with next date and price",
+   "Upcoming as dated rows",
+   "Audiences as rows",
+   "Vendor logo ribbon",
+   "Past events rail",
+   "What we organize with figures",
+   "Moments mosaic",
+   "Close with video"
+  ],
+  "signature": "next bazaar date, place and table price at the foot of the hero photo, carried by a sticky booking bar",
+  "waived": [
+   "49b",
+   "72",
+   "44c",
+   "79",
+   "77",
+   "83"
+  ],
+  "prompt": "Desi Vendors community bazaar site: full redesign, Apple and Google clarity, brand colours kept",
+  "date": "2026-12-17"
+ },
+ {
+  "mode": "redesign",
   "depth": "polish",
   "scope": "site",
   "prompt": "Desi Vendors community bazaar site: polish pass",

@@ -14,7 +14,7 @@ export default function NotFound() {
         <Crescent className="mx-auto h-20 w-20 text-marigold" />
         <h1 className="mt-6 text-5xl text-night">{en.title}</h1>
         <p className="mt-3 text-lg text-muted">{en.body}</p>
-        <p lang="fr-CA" className="mt-6 font-display text-2xl text-night">
+        <p lang="fr-CA" className="mt-6 font-display font-bold tracking-[-0.02em] text-2xl text-night">
           {fr.title}
         </p>
         <p lang="fr-CA" className="mt-1 text-muted">

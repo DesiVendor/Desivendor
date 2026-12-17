@@ -47,7 +47,7 @@ export function EventArch({
           />
           {parts ? (
             <div className="relative">
-              <p className="font-display text-[clamp(4rem,12vw,6.5rem)] leading-none">{parts.day}</p>
+              <p className="num text-[clamp(4rem,12vw,6.5rem)] font-bold leading-none tracking-[-0.04em]">{parts.day}</p>
               <p className="mt-1 text-lg font-semibold capitalize">
                 {parts.month} {parts.year}
               </p>
@@ -66,33 +66,37 @@ export function EventCard({
   event,
   locale,
   tone,
+  onDark = false,
 }: {
   event: DesiEvent;
   locale: Locale;
   tone: "upcoming" | "past";
+  /** Set when the card sits on a night band, so its text swaps to light colours. */
+  onDark?: boolean;
 }) {
   const title = pick(event.title, locale);
+  const meta = onDark ? "text-white/75" : "text-muted";
   return (
     <article className="group relative flex flex-col">
       <EventArch event={event} locale={locale} tone={tone} />
       <div className="mt-5 flex flex-1 flex-col">
-        <h3 className="text-2xl leading-snug text-night">
+        <h3 className={cx("text-title", onDark ? "text-white" : "text-night")}>
           <Link href={href(locale, `/events/${event.slug}`)} className="after:absolute after:inset-0 group-hover:underline">
             {title}
           </Link>
         </h3>
         {event.date && (
-          <time dateTime={event.date} className={cx("mt-2 block font-semibold", tone === "upcoming" ? "text-rani" : "text-muted")}>
+          <time dateTime={event.date} className={cx("mt-2 block font-semibold", tone === "upcoming" && !onDark ? "text-rani" : meta)}>
             {formatEventDate(event.date, locale)}
           </time>
         )}
         {event.venue && (
-          <p className="mt-1 inline-flex items-start gap-2 text-muted">
+          <p className={cx("mt-1 inline-flex items-start gap-2", meta)}>
             <PinIcon className="mt-0.5 h-5 w-5 shrink-0" />
             {event.venue.name}
           </p>
         )}
-        <p className="mt-3 leading-relaxed text-ink/85">{pick(event.summary, locale)}</p>
+        <p className={cx("mt-3", onDark ? "text-white/85" : "text-ink/85")}>{pick(event.summary, locale)}</p>
       </div>
     </article>
   );

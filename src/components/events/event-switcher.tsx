@@ -28,7 +28,7 @@ export function EventSwitcher({
   if (events.length < 2) return null;
   return (
     <nav aria-label={label} className="border-b border-line bg-marigold-soft">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-5 gap-y-3 px-4 py-4 sm:px-6 lg:px-8">
+      <div className="container-desi flex flex-wrap items-center gap-x-5 gap-y-3 py-4">
         <p className="font-semibold text-night">{label}</p>
         <ul className="flex flex-wrap gap-2">
           {events.map((e) => {

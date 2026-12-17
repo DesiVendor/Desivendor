@@ -6,7 +6,7 @@ export function cx(...classes: Array<string | false | null | undefined>) {
 }
 
 export function Container({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cx("mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8", className)} {...props} />;
+  return <div className={cx("container-desi", className)} {...props} />;
 }
 
 type SectionProps = ComponentProps<"section"> & {
@@ -17,7 +17,7 @@ export function Section({ tone = "light", className, children, ...props }: Secti
   return (
     <section
       className={cx(
-        "py-16 sm:py-24",
+        "section-m",
         tone === "mist" && "bg-mist",
         tone === "night" && "night-sky on-dark text-white",
         className,
@@ -38,7 +38,7 @@ const buttonStyles: Record<ButtonVariant, string> = {
 };
 
 const buttonBase =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition-colors";
+  "inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-3 text-base font-semibold transition-colors duration-[var(--dur-micro)]";
 
 export function ButtonLink({
   variant = "primary",
@@ -61,16 +61,22 @@ export function Button({
   );
 }
 
-/** Top-of-page heading block used by every inner page. */
+/**
+ * Top-of-page heading block used by every inner page: the title large on the
+ * left, the one line beside it, a marigold rule as the edge into the page.
+ */
 export function PageHeader({ title, intro, children }: { title: string; intro?: string; children?: ReactNode }) {
   return (
-    <header className="night-sky on-dark relative overflow-hidden text-white">
-      <Container className="relative py-16 sm:py-20">
-        <h1 className="max-w-3xl text-4xl leading-tight sm:text-5xl lg:text-6xl">{title}</h1>
-        {intro && <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85">{intro}</p>}
-        {children}
+    <header className="border-b-4 border-marigold bg-mist">
+      <Container className="grid gap-6 pb-14 pt-16 sm:pt-20 lg:grid-cols-12 lg:items-end lg:gap-8 lg:pb-16">
+        <h1 className="text-display-s text-night lg:col-span-7">{title}</h1>
+        {(intro || children) && (
+          <div className="lg:col-span-5">
+            {intro && <p className="text-lead text-ink/85">{intro}</p>}
+            {children}
+          </div>
+        )}
       </Container>
-      <Crescent className="pointer-events-none absolute -right-10 -top-6 h-56 w-56 text-marigold/25 sm:right-10 sm:h-72 sm:w-72" />
     </header>
   );
 }

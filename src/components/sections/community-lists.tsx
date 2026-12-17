@@ -1,3 +1,4 @@
+import { cx } from "@/components/ui/primitives";
 import Image from "next/image";
 import { pick, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -8,7 +9,7 @@ import { InstagramIcon } from "@/components/ui/icons";
 export function VendorList({ vendors, locale }: { vendors: Vendor[]; locale: Locale }) {
   const t = getDictionary(locale);
   return (
-    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className={cx("grid gap-6 sm:grid-cols-2", vendors.length % 3 === 1 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
       {vendors.map((v) => (
         <li key={v.slug} className="flex gap-4 rounded-[var(--radius-card)] border border-line p-5">
           {v.logo ? (
@@ -23,7 +24,7 @@ export function VendorList({ vendors, locale }: { vendors: Vendor[]; locale: Loc
           ) : (
             <span
               aria-hidden="true"
-              className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-marigold-soft font-display text-2xl text-night"
+              className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-marigold-soft font-display font-bold tracking-[-0.02em] text-2xl text-night"
             >
               {v.name.charAt(0)}
             </span>
@@ -63,7 +64,7 @@ export function SponsorWall({ sponsors }: { sponsors: Sponsor[] }) {
         const content = s.logo ? (
           <Image src={s.logo} alt={s.name} width={240} height={120} className="h-20 w-auto max-w-full object-contain" />
         ) : (
-          <span className="font-display text-xl text-night">{s.name}</span>
+          <span className="font-display font-bold tracking-[-0.02em] text-xl text-night">{s.name}</span>
         );
         return (
           <li key={s.slug} className="flex h-36 items-center justify-center rounded-[var(--radius-card)] border border-line bg-white p-6">

@@ -42,6 +42,7 @@ const en = {
     playVideo: "Play video: {title}",
     admission: "Admission",
     freeEntry: "Free entry",
+    tablePrice: "Vendor table price",
     whatsapp: "Chat on WhatsApp",
     poweredBy: "Run by CanWay Traders",
   },
@@ -84,6 +85,7 @@ const en = {
     ctaTitle: "Be part of the next bazaar",
     ctaBody: "Book a table for your business, or put your brand in front of our community as a sponsor.",
     nextEventShort: "Next bazaar",
+    fromPrice: "Tables from {price}",
     testimonialsTitle: "What people say",
   },
   eventTypes: {

@@ -21,12 +21,12 @@ export default async function VendorRegisterPage({ params }: PageProps<"/[lang]/
     <>
       <PageHeader title={t.register.title} intro={t.register.intro} />
       <Section>
-        <div className="grid gap-14 lg:grid-cols-[1.5fr_0.5fr]">
-          <div className="max-w-3xl">
+        <div className="grid gap-14 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-7">
             <VendorRegistrationForm locale={locale} labels={t.form} events={events} />
           </div>
-          <aside className="space-y-5 lg:pt-1">
-            <h2 className="font-sans text-lg font-semibold text-night">{t.vendors.whyTitle}</h2>
+          <aside className="space-y-5 lg:col-span-4 lg:col-start-9 lg:pt-1">
+            <h2 className="text-title text-night">{t.vendors.whyTitle}</h2>
             <ul className="space-y-3 text-muted">
               {t.vendors.why.map((reason) => (
                 <li key={reason} className="flex gap-3">

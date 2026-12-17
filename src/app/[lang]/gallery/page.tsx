@@ -44,7 +44,7 @@ export default async function GalleryPage({ params }: PageProps<"/[lang]/gallery
         withPhotos.map((event, i) => (
           <Section key={event.slug} tone={i % 2 ? "mist" : "light"} aria-labelledby={`g-${event.slug}`}>
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-              <h2 id={`g-${event.slug}`} className="text-3xl text-night sm:text-4xl">
+              <h2 id={`g-${event.slug}`} className="text-section text-night">
                 <Link href={href(locale, `/events/${event.slug}`)} className="hover:underline">
                   {pick(event.title, locale)}
                 </Link>
@@ -62,7 +62,7 @@ export default async function GalleryPage({ params }: PageProps<"/[lang]/gallery
       )}
       {moments.length > 0 && (
         <Section tone={withPhotos.length % 2 ? "mist" : "light"} aria-labelledby="g-moments">
-          <h2 id="g-moments" className="text-3xl text-night sm:text-4xl">
+          <h2 id="g-moments" className="text-section text-night">
             {t.home.momentsTitle}
           </h2>
           <div className="mt-8">

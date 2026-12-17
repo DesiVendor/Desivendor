@@ -23,18 +23,23 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <footer className="night-sky on-dark border-t border-white/10 bg-midnight text-white">
-      <Container className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.3fr)]">
-        <div>
-          <Logo tone="light" tagline={t.meta.tagline} />
-          <p className="mt-5 max-w-sm leading-relaxed text-white/75">{t.footer.about}</p>
-          <p className="mt-3 text-sm text-white/60">{t.common.poweredBy}</p>
+    <footer className="on-dark bg-midnight text-white">
+      {/* The mast: the wordmark set large, the tagline and what we do beside it */}
+      <Container className="grid gap-8 border-b border-white/15 pb-12 pt-20 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-7">
+          <Logo tone="light" className="[&>svg]:h-14 [&>svg]:w-14" />
+          <p className="mt-6 font-wordmark text-[clamp(2.5rem,6vw,5.5rem)] leading-none text-marigold-soft">{t.meta.tagline}</p>
         </div>
+        <div className="lg:col-span-5">
+          <p className="max-w-md text-lead text-white/80">{t.footer.about}</p>
+          <p className="mt-3 text-sm text-white/65">{t.common.poweredBy}</p>
+        </div>
+      </Container>
+      <Container className="grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-12">
+        <FooterList title={t.footer.explore} items={explore} className="lg:col-span-3" />
+        <FooterList title={t.footer.getInvolved} items={involved} className="lg:col-span-4" />
 
-        <FooterList title={t.footer.explore} items={explore} />
-        <FooterList title={t.footer.getInvolved} items={involved} />
-
-        <div>
+        <div className="lg:col-span-5">
           <h2 className="font-sans text-base font-semibold text-marigold-soft">{t.nav.contact}</h2>
           <ul className="mt-4 space-y-3 text-white/85">
             <li>
@@ -76,9 +81,17 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   );
 }
 
-function FooterList({ title, items }: { title: string; items: { href: string; label: string }[] }) {
+function FooterList({
+  title,
+  items,
+  className,
+}: {
+  title: string;
+  items: { href: string; label: string }[];
+  className?: string;
+}) {
   return (
-    <div>
+    <div className={className}>
       <h2 className="font-sans text-base font-semibold text-marigold-soft">{title}</h2>
       <ul className="mt-4 space-y-3">
         {items.map((item) => (

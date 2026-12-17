@@ -30,7 +30,7 @@ export default async function VendorsPage({ params }: PageProps<"/[lang]/vendors
       <Section tone="mist" aria-labelledby="vendor-video">
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           <div>
-            <h2 id="vendor-video" className="text-4xl text-night">
+            <h2 id="vendor-video" className="text-section text-night">
               {t.vendors.videoTitle}
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-ink/85">{t.vendors.videoBody}</p>
@@ -46,7 +46,7 @@ export default async function VendorsPage({ params }: PageProps<"/[lang]/vendors
       <Section tone="night" aria-labelledby="join">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
-            <h2 id="join" className="text-4xl leading-tight sm:text-5xl">
+            <h2 id="join" className="text-section">
               {t.vendors.joinTitle}
             </h2>
             <p className="mt-5 text-lg leading-relaxed text-white/85">{t.vendors.joinBody}</p>
