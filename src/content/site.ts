@@ -4,8 +4,8 @@
  */
 export const site = {
   name: "Desi Vendors",
-  /** Set NEXT_PUBLIC_SITE_URL in Vercel once the domain is connected. */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://desivendors.vercel.app",
+  /** Live domain; NEXT_PUBLIC_SITE_URL in Vercel can override it. */
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.desivendors.ca",
   email: "desivendor@gmail.com",
   phone: "450-455-6466",
   phoneHref: "tel:+14504556466",
