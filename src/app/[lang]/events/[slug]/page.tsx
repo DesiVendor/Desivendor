@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { pick } from "@/i18n/config";
 import { getDictionary, resolveLocale } from "@/i18n/get-dictionary";
 import { allEvents, getEventBySlug, getEventStatus, getEvents } from "@/content/events";
-import { getSponsors, getVendors } from "@/content/community";
+import { getSponsors, getVendors, sponsorSlugs } from "@/content/community";
 import { formatEventDate, formatTime, href, mapsUrl, pageMetadata } from "@/lib/site-helpers";
 import { eventJsonLd, JsonLd } from "@/lib/json-ld";
 import { ButtonLink, Container, Crescent, EmptyState, Section } from "@/components/ui/primitives";
@@ -50,7 +50,7 @@ export default async function EventPage({ params }: Props) {
   const t = getDictionary(locale);
   const status = await getEventStatus(event);
   const vendors = getVendors(event.vendors ?? []);
-  const sponsors = getSponsors(event.sponsors ?? []);
+  const sponsors = getSponsors(event.sponsors ?? sponsorSlugs);
   const description = event.description ? pick(event.description, locale) : [pick(event.summary, locale)];
   const highlights = event.highlights ? pick(event.highlights, locale) : [];
   const venueQuery = event.venue ? [event.venue.name, event.venue.address, event.venue.city].filter(Boolean).join(", ") : "";

@@ -314,7 +314,14 @@ export const vendors: Vendor[] = [
  * Example:
  * { slug: "acme", name: "Acme Realty", logo: "/sponsors/acme.svg", website: "https://acme.ca" },
  */
-export const sponsors: Sponsor[] = [];
+export const sponsors: Sponsor[] = [
+  { slug: "spinview", name: "SpinView: photo booth, 360 video booth and audio guestbook", logo: "/sponsors/spinview.jpg" },
+  { slug: "canbec-accounting", name: "Canbec Accounting Services", logo: "/sponsors/canbec-accounting.jpg" },
+  { slug: "handi", name: "Handi: Mehnat Kissan Di", logo: "/sponsors/handi.jpg" },
+];
+
+/** Every event shows these sponsors unless its file lists its own. */
+export const sponsorSlugs = sponsors.map((s) => s.slug);
 
 /**
  * TESTIMONIALS — real quotes only, with the person's permission.

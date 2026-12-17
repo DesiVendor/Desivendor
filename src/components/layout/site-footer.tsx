@@ -27,7 +27,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       {/* The mast: the wordmark set large, the tagline and what we do beside it */}
       <Container className="grid gap-8 border-b border-white/15 pb-12 pt-20 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">
-          <Logo tone="light" className="[&>svg]:h-14 [&>svg]:w-14" />
+          <Logo tone="light" markClassName="h-16 w-16" />
           <p className="mt-6 font-wordmark text-[clamp(2.5rem,6vw,5.5rem)] leading-none text-marigold-soft">{t.meta.tagline}</p>
         </div>
         <div className="lg:col-span-5">
