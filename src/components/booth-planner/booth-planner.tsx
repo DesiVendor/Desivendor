@@ -70,6 +70,7 @@ export type PlannerLabels = {
   areaHall: string;
   areaFood: string;
   planTitleFood: string;
+  prayer: string;
 };
 
 type Props = {
@@ -196,19 +197,26 @@ export function BoothPlanner({ locale, plans, boothTypes: allTypes, bookings, ev
     chooseRef.current = choose;
   }, [choose]);
 
+  // The 3D view is made once and keeps every room it has shown, so switching
+  // between the main hall and the food stalls swaps rooms instead of rebuilding.
+  const planRef = useRef(plan);
+  useEffect(() => {
+    planRef.current = plan;
+  }, [plan]);
+
   useEffect(() => {
     if (view !== "3d" || !webgl || !mountRef.current) return;
     let cancelled = false;
     const el = mountRef.current;
     import("./hall-scene").then(({ createHallScene }) => {
       if (cancelled) return;
-      sceneRef.current = createHallScene(
+      const scene = createHallScene(
         el,
-        plan,
         {
           entrance: labels.entrance,
           door: labels.door,
           stage: labels.stage,
+          prayer: labels.prayer,
           available: labels.available,
           yourBooth: labels.yourBooth,
           eventTitle,
@@ -216,6 +224,8 @@ export function BoothPlanner({ locale, plans, boothTypes: allTypes, bookings, ev
         },
         { onPick: (id) => chooseRef.current(id), onHover: setHoverId },
       );
+      scene.setPlan(planRef.current);
+      sceneRef.current = scene;
       setSceneReady(true);
     });
     return () => {
@@ -224,7 +234,11 @@ export function BoothPlanner({ locale, plans, boothTypes: allTypes, bookings, ev
       sceneRef.current = null;
       setSceneReady(false);
     };
-  }, [view, webgl, plan, eventTitle, labels]);
+  }, [view, webgl, eventTitle, labels]);
+
+  useEffect(() => {
+    if (sceneReady) sceneRef.current?.setPlan(plan);
+  }, [sceneReady, plan]);
 
   useEffect(() => {
     sceneRef.current?.update({ selected: selectedSet, pickable, bookings });
@@ -332,7 +346,7 @@ export function BoothPlanner({ locale, plans, boothTypes: allTypes, bookings, ev
                 pickable={pickable}
                 bookings={bookings}
                 onPick={choose}
-                labels={{ title: area === "food" ? labels.planTitleFood : labels.planTitle, entrance: labels.entrance, stage: labels.stage, tableLabel }}
+                labels={{ title: area === "food" ? labels.planTitleFood : labels.planTitle, entrance: labels.entrance, stage: labels.stage, prayer: labels.prayer, tableLabel }}
               />
             </div>
           )}

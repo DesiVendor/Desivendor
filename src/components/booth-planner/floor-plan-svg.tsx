@@ -13,6 +13,7 @@ type Props = {
     title: string;
     entrance: string;
     stage: string;
+    prayer: string;
     tableLabel(t: Table): string;
   };
 };
@@ -94,9 +95,35 @@ export function FloorPlanSvg({ plan, selected, pickable, bookings, onPick, label
           </text>
         </g>
       )}
-      {plan.fixtures.map((f, i) => (
-        <rect key={i} x={f.x - f.width / 2} y={f.z - f.depth / 2} width={f.width} height={f.depth} fill="var(--color-marigold-soft)" aria-hidden="true" />
-      ))}
+      {plan.fixtures.map((f, i) =>
+        f.kind === "prayer" ? (
+          <g key={i} aria-hidden="true">
+            <rect
+              x={f.x - f.width / 2}
+              y={f.z - f.depth / 2}
+              width={f.width}
+              height={f.depth}
+              fill="var(--color-prayer-soft)"
+              stroke="var(--color-prayer)"
+              strokeWidth={0.15}
+            />
+            <text
+              x={f.x}
+              y={f.z}
+              fontSize={Math.min(1.1, Math.max(f.width, f.depth) / 7)}
+              fontWeight={700}
+              fill="var(--color-prayer)"
+              textAnchor="middle"
+              dominantBaseline="middle"
+              transform={f.depth > f.width ? `rotate(-90 ${f.x} ${f.z})` : undefined}
+            >
+              {labels.prayer}
+            </text>
+          </g>
+        ) : (
+          <rect key={i} x={f.x - f.width / 2} y={f.z - f.depth / 2} width={f.width} height={f.depth} fill="var(--color-marigold-soft)" aria-hidden="true" />
+        ),
+      )}
 
       {plan.tables.map((t) => {
         const sideways = t.facing === 90 || t.facing === 270;

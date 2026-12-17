@@ -51,6 +51,9 @@ export type Door = {
 
 export type Rect = { x: number; z: number; width: number; depth: number };
 
+/** Something in the room that is not a vendor table: a counter, or the prayer area. */
+export type Fixture = Rect & { kind?: "counter" | "prayer" };
+
 export type FloorPlan = {
   id: string;
   venue: string;
@@ -64,7 +67,7 @@ export type FloorPlan = {
   doors: Door[];
   stage?: Rect;
   /** Fixed furniture that can't be booked (e.g. the welcome table). */
-  fixtures: Rect[];
+  fixtures: Fixture[];
   tables: Table[];
   corners: CornerBooth[];
   /** Where the Desi Vendors logo is painted on the floor. */

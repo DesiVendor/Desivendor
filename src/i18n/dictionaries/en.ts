@@ -383,6 +383,7 @@ const en = {
     areaHall: "Main hall",
     areaFood: "Food stalls",
     planTitleFood: "Floor plan of the food stall room",
+    prayer: "Prayer area",
   },
   privacy: {
     title: "Privacy policy",

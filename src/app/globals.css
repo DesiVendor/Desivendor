@@ -41,6 +41,8 @@
   --color-hall-floor: #ebe6dc;
   --color-kids: #f9d5e5;
   --color-door: #c9b48a;
+  --color-prayer: #2f6b4f;
+  --color-prayer-soft: #d6e7da;
 
   --shadow-card: 0 12px 32px -16px color-mix(in oklab, var(--color-night) 35%, transparent);
   --shadow-float: 0 8px 28px -8px color-mix(in oklab, var(--color-midnight) 45%, transparent);

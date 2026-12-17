@@ -93,5 +93,6 @@ Upcoming events with `floorPlan: "hampton-dorval"` show a 3D hall and table pick
 - Prices and booth types: `src/content/floor-plans/booth-types.ts`.
 - Each event picks its hall layout with `floorPlan` (`hampton-dorval` for 6 Feb, `hampton-dorval-feb20` for 20 Feb) and the food stall room with `foodPlan: "hampton-food"`. Food tables (36 to 43) are $300 each and are booked in the same `bookings` list.
 - To trace a new layout from a plan image, copy `hampton-dorval-feb20.ts`: positions are the image's pixels, measured with the helpers in `trace.ts`.
+- Things in a room that aren't vendor tables go in `fixtures`: a counter, or `kind: "prayer"` for the prayer area (drawn as a green rug with its name).
 - The poster in the event's arch is `cover`; crop it to 4:5 (portrait) so the title stays in view.
 - The 3D view (three.js) only loads on event pages that have a planner. Browsers without WebGL get the 2D floor plan.
